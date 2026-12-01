@@ -174,12 +174,6 @@
         </div>
       </div>
 
-      <!-- Preview Mode Badge (Hidden when GAS_API_URL is configured) -->
-      <div id="previewModeBanner" class="hidden items-center space-x-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold text-white/95 whitespace-nowrap">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-        <span>Preview Mode (ยังไม่ใส่ GAS URL)</span>
-      </div>
-
       <!-- Compact Navigation -->
       <nav id="headerNavGroup" class="hidden lg:flex items-center space-x-2 shrink-0">
         <button id="headerBtnHome" onclick="navigateTo('home')" class="hidden tap-bounce px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md transition flex items-center space-x-1 whitespace-nowrap shrink-0 border border-white/20">
@@ -1011,7 +1005,7 @@
     const LIVE_POLL_INTERVAL_MS = 15000;
 
     function isApiConfigured() {
-      return Boolean(GAS_API_URL && GAS_API_URL !== 'https://script.google.com/macros/s/AKfycbzYiH_Cg_PfBzHOXRx4fRze9Lu4JkIll8zMVcfGB6FhyRTQ0UCloBXFl6IPoJotgbxm/exec' && GAS_API_URL.startsWith('https://'));
+      return Boolean(GAS_API_URL && GAS_API_URL.startsWith('https://script.google.com/'));
     }
 
     async function callGasApi(action, payload = {}) {
@@ -1075,37 +1069,6 @@
         localStorage.removeItem(SESSION_STORAGE_KEY);
       } catch (e) {}
       updateDashboardAdminUI();
-    }
-
-    function seedPreviewSampleDataIfNeeded() {
-      if (isApiConfigured()) return;
-      const banner = document.getElementById('previewModeBanner');
-      if (banner) {
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-      }
-      const today = getTodayYMD();
-      const ym = today.substring(0, 7);
-      const dayBefore = `${ym}-12`;
-
-      cleanedDealersList = [
-        { name: 'ร้านมงคลโฟน (ท่าสว่าง)', raw: 'ร้านมงคลโฟน (ท่าสว่าง)', row: 3 },
-        { name: 'แตงโมบาย_JMT', raw: 'แตงโมบาย_JMT', row: 4 },
-        { name: 'ร้านมีนมือถือ สาขา 1', raw: 'ร้านมีนมือถือ สาขา 1', row: 5 }
-      ];
-
-      branchTargets = {
-        overall: 2500000,
-        month: ym,
-        brands: { 'Samsung': 850000, 'Apple': 750000, 'OPPO': 450000, 'Vivo': 350000, 'Xiaomi': 100000 }
-      };
-
-      summarySalesRecords = [
-        { id: 'REC-1', timestamp: `${today} 10:15:00`, date: today, dealer: 'ร้านมงคลโฟน (ท่าสว่าง)', brand: 'Samsung', model: 'Galaxy S25 Ultra', ram: '12GB', rom: '256GB', price: 46900, type: 'สินเชื่อ', financeType: 'Samsung Finance+' },
-        { id: 'REC-2', timestamp: `${today} 11:30:00`, date: today, dealer: 'แตงโมบาย_JMT', brand: 'Apple', model: 'iPhone 16 Pro Max', ram: '', rom: '256GB', price: 48900, type: 'สินเชื่อ', financeType: 'RocketBoost' },
-        { id: 'REC-3', timestamp: `${dayBefore} 14:20:00`, date: dayBefore, dealer: 'ร้านมีนมือถือ สาขา 1', brand: 'OPPO', model: 'Reno 13 5G', ram: '12GB', rom: '256GB', price: 15990, type: 'สินเชื่อ', financeType: 'SG Finance+' }
-      ];
-      initDealerMemoryFromExisting();
     }
 
     function normalizeYMD(val) {
@@ -1180,11 +1143,6 @@
       const badgeText = document.getElementById('liveSyncStatusText');
       const badgeDot = badge ? badge.querySelector('span.rounded-full') : null;
       if (!badgeText || !badgeDot) return;
-      if (!isApiConfigured()) {
-        badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
-        badgeText.textContent = 'Preview Mode';
-        return;
-      }
       if (state === 'syncing') {
         badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0';
         badgeText.textContent = 'Syncing...';
@@ -2585,7 +2543,6 @@
       loadSessionFromStorage();
       updateDashboardAdminUI();
 
-      seedPreviewSampleDataIfNeeded();
       updateHomeMetrics(true);
       updateHeaderNav('home');
       updateSideNav('home');
