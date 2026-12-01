@@ -1,87 +1,2614 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="w-full max-w-full overflow-x-hidden">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Jaymart NETWORK Dashboard</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        html, body {
-            width: 100%;
-            height: 100dvh;
-            overflow: hidden;
-            background-color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-        iframe {
-            width: 100%;
-            height: 100dvh;
-            border: none;
-            display: block;
-        }
-        /* Loading Screen */
-        #loading {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100dvh;
-            background-color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-        #loading.fade-out {
-            opacity: 0;
-            visibility: hidden;
-        }
-        .spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #e11d48; /* โทนสีแดงสไตล์ Jaymart หรือปรับเปลี่ยนได้ */
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-bottom: 12px;
-        }
-        .loading-text {
-            color: #334155;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Jaymart NETWORK — AI Dashboard | โรบินสัน สุรินทร์ ชั้น 2</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <!-- Chart.js for Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- ExcelJS for Exporting Styled Excel Files -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <!-- Tesseract.js for Offline Client-side IMEI OCR Scan -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+    :root {
+      --jm-red: #D81A1A;
+      --jm-dark-red: #8B0000;
+      --jm-crimson: #630505;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden !important;
+      position: relative;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      touch-action: pan-y;
+    }
+
+    body, button, input, select, textarea, p, h1, h2, h3, h4, h5, h6, span, div, label, table, th, td {
+      font-family: 'Prompt', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 8%, rgba(216, 26, 26, 0.06) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 15%, rgba(99, 102, 241, 0.06) 0%, transparent 38%),
+                  radial-gradient(circle at 80% 90%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+                  #F8FAFC;
+      min-height: 100vh;
+      color: #0F172A;
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.06),
+                  0 4px 12px -4px rgba(15, 23, 42, 0.03);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.10),
+                  0 8px 16px -6px rgba(216, 26, 26, 0.06);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(226, 232, 240, 0.95);
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-input:focus {
+      background: #FFFFFF;
+      border-color: #D81A1A;
+      box-shadow: 0 0 0 3px rgba(216, 26, 26, 0.12);
+      outline: none;
+    }
+
+    .jaymart-header-gradient {
+      background: linear-gradient(115deg, #6B0303 0%, #990B0B 28%, #D81A1A 75%, #F03838 100%);
+      box-shadow: 0 4px 20px rgba(180, 16, 16, 0.18);
+    }
+
+    .tap-bounce {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+    .tap-bounce:active {
+      transform: scale(0.97);
+    }
+
+    .pastel-mint {
+      background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+      border: 1px solid #A7F3D0;
+    }
+    .pastel-peach {
+      background: linear-gradient(145deg, #FFF1F2 0%, #FFE4E6 100%);
+      border: 1px solid #FECDD3;
+    }
+    .pastel-sky {
+      background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%);
+      border: 1px solid #BFDBFE;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 20px rgba(99, 102, 241, 0.45), 0 0 8px rgba(216, 26, 26, 0.35); }
+      50% { transform: translateY(-2px) scale(1.04); box-shadow: 0 0 28px rgba(139, 92, 246, 0.65), 0 0 12px rgba(59, 130, 246, 0.45); }
+    }
+    .ai-orb {
+      background: radial-gradient(circle at 30% 30%, #93C5FD 0%, #6366F1 45%, #D81A1A 100%);
+      animation: orbFloat 3.4s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(216, 26, 26, 0.28);
+      border-radius: 999px;
+    }
+
+    @keyframes flowStream {
+      0% { background-position: 0 0; }
+      100% { background-position: 36px 0; }
+    }
+    @keyframes sweepShine {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      40%, 100% { transform: translateX(250%) skewX(-20deg); }
+    }
+    .bar-stream-animated {
+      background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.28) 0, rgba(255, 255, 255, 0.28) 9px, transparent 9px, transparent 18px);
+      background-size: 26px 26px;
+      animation: flowStream 0.9s linear infinite;
+    }
+    .bar-shine-effect {
+      position: absolute;
+      top: 0; bottom: 0; left: 0; width: 40%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+      animation: sweepShine 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+  </style>
 </head>
-<body>
 
-    <div id="loading">
-        <div class="spinner"></div>
-        <div class="loading-text">กำลังโหลด Jaymart NETWORK Dashboard...</div>
+<body class="flex flex-col min-h-[100dvh] text-slate-800 antialiased selection:bg-red-500 selection:text-white w-full max-w-full overflow-x-hidden pb-16 lg:pb-0">
+
+  <!-- Top Header -->
+  <header class="w-full jaymart-header-gradient text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand & Branch Info -->
+      <div class="flex items-center space-x-2.5 cursor-pointer select-none min-w-0 shrink" onclick="navigateTo('home')">
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center space-x-1.5">
+            <div class="bg-white rounded-full px-2.5 py-0.5 sm:px-3.5 sm:py-1 shadow-sm flex items-center justify-center shrink-0">
+              <span class="text-xs sm:text-sm font-black tracking-tight text-[#D81A1A]" style="font-family: 'Plus Jakarta Sans', sans-serif;">Jaymart</span>
+            </div>
+            <span class="text-xs sm:text-base font-black uppercase text-white tracking-tight leading-none" style="font-family: 'Plus Jakarta Sans', sans-serif;">NETWORK</span>
+          </div>
+          <div class="flex items-center space-x-1 text-[10px] sm:text-xs text-red-100 font-medium mt-0.5 truncate">
+            <svg class="w-3 h-3 text-white/90 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+            </svg>
+            <span class="font-semibold text-white truncate">สาขาโรบินสัน สุรินทร์ ชั้น 2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Mode Badge (Hidden when GAS_API_URL is configured) -->
+      <div id="previewModeBanner" class="hidden items-center space-x-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold text-white/95 whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+        <span>Preview Mode (ยังไม่ใส่ GAS URL)</span>
+      </div>
+
+      <!-- Compact Navigation -->
+      <nav id="headerNavGroup" class="hidden lg:flex items-center space-x-2 shrink-0">
+        <button id="headerBtnHome" onclick="navigateTo('home')" class="hidden tap-bounce px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md transition flex items-center space-x-1 whitespace-nowrap shrink-0 border border-white/20">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+          <span class="hidden xs:inline">หน้าหลัก</span>
+        </button>
+
+        <button id="headerBtnDashboard" onclick="navigateTo('dashboard')" class="hidden tap-bounce px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md transition flex items-center space-x-1 whitespace-nowrap shrink-0 border border-white/20">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"/><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"/></svg>
+          <span>แดชบอร์ด</span>
+        </button>
+
+        <button id="headerBtnReport" onclick="navigateTo('report')" class="hidden tap-bounce px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md transition flex items-center space-x-1 whitespace-nowrap shrink-0 border border-white/20">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"/><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd"/></svg>
+          <span class="hidden sm:inline">รายงานยอดขาย</span>
+          <span class="sm:hidden">รายงาน</span>
+        </button>
+
+        <button id="headerBtnSavedData" onclick="requestAuthThenNavigate('savedData')" class="hidden tap-bounce px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md transition flex items-center space-x-1 whitespace-nowrap shrink-0 border border-white/20">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 4a3 3 0 00-3 3v6a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3H5zm-1 9v-1h5v2H5a1 1 0 01-1-1zm7 1h4a1 1 0 001-1v-1h-5v2zm0-4h5V8h-5v2zM9 8H4v2h5V8z" clip-rule="evenodd"/></svg>
+          <span class="hidden sm:inline">ข้อมูลที่บันทึก</span>
+          <span class="sm:hidden">ข้อมูล</span>
+        </button>
+      </nav>
     </div>
+  </header>
 
-    <iframe 
-        id="appFrame" 
-        src="https://script.google.com/macros/s/AKfycbzYiH_Cg_PfBzHOXRx4fRze9Lu4JkIll8zMVcfGB6FhyRTQ0UCloBXFl6IPoJotgbxm/exec?v=1" 
-        allow="fullscreen; camera; microphone; geolocation" 
-        onload="hideLoading()">
-    </iframe>
+  <!-- Main Workspace Shell -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex gap-4 sm:gap-5 px-3 sm:px-6 py-4 sm:py-6 overflow-x-hidden">
+    
+    <!-- Left Vertical Icon Sidebar (Desktop Only) -->
+    <aside class="hidden lg:flex flex-col items-center py-4 px-2.5 rounded-3xl liquid-glass h-fit sticky top-20 space-y-3 shrink-0">
+      <button onclick="navigateTo('home')" title="หน้าหลัก" id="sideNavHome" class="w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce bg-red-600 text-white shadow-md shadow-red-500/25">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      </button>
+      <button onclick="navigateTo('dashboard')" title="AI แดชบอร์ด" id="sideNavDashboard" class="w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce text-slate-500 hover:bg-red-50 hover:text-red-600">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      </button>
+      <button onclick="navigateTo('report')" title="รายงานยอดขาย" id="sideNavReport" class="w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce text-slate-500 hover:bg-red-50 hover:text-red-600">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      </button>
+      <button onclick="requestAuthThenNavigate('savedData')" title="ข้อมูลที่บันทึกทั้งหมด" id="sideNavSavedData" class="w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce text-slate-500 hover:bg-red-50 hover:text-red-600">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </button>
+      <div class="w-6 border-t border-slate-200 my-1"></div>
+      <button onclick="handleTargetButtonClick()" title="ตั้งค่าเป้าหมาย" class="w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce text-amber-600 hover:bg-amber-50">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+      </button>
+      <button onclick="handleManageCodesButtonClick()" title="จัดการรหัสผ่าน" class="w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce text-slate-500 hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+      </button>
+    </aside>
 
-    <script>
-        function hideLoading() {
-            const loading = document.getElementById('loading');
-            loading.classList.add('fade-out');
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 w-full">
+
+      <!-- View: Home -->
+      <section id="view-home" class="py-1 sm:py-3 max-w-5xl mx-auto transition-opacity duration-300 w-full">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <span class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+              <span>Jaymart NETWORK • AI Workspace</span>
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              ภาพรวมการทำงาน <span class="text-red-600">โรบินสัน สุรินทร์ ชั้น 2</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              ติดตามยอดขาย รายงาน IMEI และวิเคราะห์เป้าหมายรายแบรนด์ด้วย AI Coach ในที่เดียว
+            </p>
+          </div>
+          <button onclick="navigateTo('dashboard')" class="tap-bounce self-start sm:self-auto px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-md flex items-center space-x-2">
+            <span>เปิด AI Dashboard</span>
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+
+        <!-- 4 KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="liquid-glass glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider">ขายได้วันนี้</span>
+              <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs">📱</span>
+            </div>
+            <div id="quickTodayCount" class="text-base sm:text-2xl font-black text-slate-900 tabular-nums truncate">0 เครื่อง</div>
+            <div class="text-[11px] text-slate-500 mt-1">อัปเดตล่าสุดวันนี้</div>
+          </div>
+
+          <div class="liquid-glass glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider">ยอดขายวันนี้</span>
+              <span class="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs">฿</span>
+            </div>
+            <div id="quickTodayRevenue" class="text-base sm:text-2xl font-black text-red-600 tabular-nums truncate">฿ 0</div>
+            <div class="text-[11px] text-slate-500 mt-1">รวมทุกร้านค้า</div>
+          </div>
+
+          <div class="liquid-glass glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider">ยอดสะสมเดือนนี้</span>
+              <span class="w-7 h-7 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xs">📈</span>
+            </div>
+            <div id="quickMonthRevenue" class="text-base sm:text-2xl font-black text-slate-900 tabular-nums truncate">฿ 0</div>
+            <div class="text-[11px] text-slate-500 mt-1" id="quickMonthLabel">-</div>
+          </div>
+
+          <div class="liquid-glass glass-card-hover rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider">% บรรลุเป้าหมาย</span>
+              <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">🎯</span>
+            </div>
+            <div id="quickTodayAchieve" class="text-base sm:text-2xl font-black text-emerald-600 tabular-nums truncate">0.0%</div>
+            <div class="text-[11px] text-slate-500 mt-1">เทียบเป้าเดือนปัจจุบัน</div>
+          </div>
+        </div>
+
+        <!-- 3 Pastel Action Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <button onclick="navigateTo('dashboard')" class="tap-bounce glass-card-hover pastel-sky text-left p-5 sm:p-6 rounded-3xl flex flex-col justify-between min-h-[210px]">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-white text-slate-900 flex items-center justify-center text-xl shadow-sm">📊</div>
+                <span class="px-2.5 py-1 rounded-full bg-white/80 text-sky-800 text-[10px] font-bold">AI Coach</span>
+              </div>
+              <h2 class="text-lg font-black text-slate-900 mb-1">AI แดชบอร์ดสาขา</h2>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                ดูยอดขายรายแบรนด์ การ์ดเป้าหมาย และถาม-ตอบผู้ช่วย AI Coach แบบเรียลไทม์
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-sky-200/70 flex items-center justify-between text-xs font-bold text-sky-900">
+              <span>ดูได้ทุกคน (ทุกแบรนด์)</span>
+              <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs">→</span>
+            </div>
+          </button>
+
+          <button onclick="navigateTo('report')" class="tap-bounce glass-card-hover pastel-peach text-left p-5 sm:p-6 rounded-3xl flex flex-col justify-between min-h-[210px]">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-red-600 text-white flex items-center justify-center text-xl shadow-md shadow-red-500/25">📝</div>
+                <span class="px-2.5 py-1 rounded-full bg-white/85 text-red-700 text-[10px] font-bold">OCR สแกน IMEI</span>
+              </div>
+              <h2 class="text-lg font-black text-slate-900 mb-1">รายงานยอดขายใหม่</h2>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                กรอกข้อมูลการขาย เลือกร้านค้าจากชีต WSS พร้อมถ่ายรูปสแกนเลขอีมี่อัตโนมัติ
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-rose-200/70 flex items-center justify-between text-xs font-bold text-red-700">
+              <span>บันทึกเข้า Sales_Data</span>
+              <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs">→</span>
+            </div>
+          </button>
+
+          <button onclick="requestAuthThenNavigate('savedData')" class="tap-bounce glass-card-hover pastel-mint text-left p-5 sm:p-6 rounded-3xl flex flex-col justify-between min-h-[210px]">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25">📋</div>
+                <span class="px-2.5 py-1 rounded-full bg-white/85 text-emerald-800 text-[10px] font-bold">Export Excel</span>
+              </div>
+              <h2 class="text-lg font-black text-slate-900 mb-1">ข้อมูลที่บันทึกทั้งหมด</h2>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                ตรวจสอบรายการที่บันทึกแล้ว แยกสิทธิ์ตามรหัสแบรนด์ และส่งออกไฟล์ Excel
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-emerald-200/70 flex items-center justify-between text-xs font-bold text-emerald-900">
+              <span>ต้องยืนยันรหัสผ่าน</span>
+              <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-xs">→</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- View: Dashboard -->
+      <section id="view-dashboard" class="hidden transition-opacity duration-300 w-full">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">ยอดขายรายแบรนด์</h2>
+              <span id="badgeUserRole" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                ภาพรวมสาขา
+              </span>
+              <span id="liveSyncStatusBadge" class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                <span id="liveSyncStatusText">Live Sheet</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              ประจำเดือน <strong id="targetMonthLabel" class="text-slate-700">-</strong> • เป้าหมายและผลงานเทียบจริง
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative w-full sm:w-64 min-w-0">
+              <input type="text" id="dashboardQuickAskInput" placeholder="ค้นหาหรือถาม AI Coach..." 
+                     onkeydown="if(event.key==='Enter') askAICoachFromTopBar()"
+                     class="w-full glass-input rounded-2xl pl-9 pr-14 py-2 text-xs font-medium text-slate-800 placeholder:text-slate-400">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <button type="button" onclick="askAICoachFromTopBar()" class="absolute right-1.5 top-1 bottom-1 px-2.5 rounded-xl bg-slate-900 hover:bg-red-600 text-white text-[10px] font-bold transition">ถาม AI</button>
+            </div>
+
+            <button id="btnAdminTarget" onclick="handleTargetButtonClick()" class="tap-bounce px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm flex items-center space-x-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+              <span>ตั้งค่าเป้าหมาย</span>
+            </button>
+
+            <button id="btnAdminCodes" onclick="handleManageCodesButtonClick()" class="tap-bounce px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold border border-slate-200 shadow-xs flex items-center space-x-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-red-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+              <span>จัดการรหัสผ่าน</span>
+            </button>
+
+            <button id="btnAdminLogout" onclick="logoutAdminMode()" class="hidden tap-bounce px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
+              ออกจากระบบ
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <div class="xl:col-span-8 space-y-5 min-w-0">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="liquid-glass glass-card-hover rounded-2xl p-3.5 sm:p-4">
+                <div class="text-[11px] font-bold text-slate-400 uppercase">ยอดขายเดือนนี้</div>
+                <div id="lblOverallSalesAchieved" class="text-base sm:text-xl font-black text-slate-900 mt-1 tabular-nums truncate">฿ 0</div>
+                <div class="text-[10px] text-slate-500 mt-0.5" id="dashTotalUnitsLabel">0 เครื่อง</div>
+              </div>
+              <div class="liquid-glass glass-card-hover rounded-2xl p-3.5 sm:p-4">
+                <div class="text-[11px] font-bold text-slate-400 uppercase">เป้าหมายสาขา</div>
+                <div id="lblOverallTargetAmount" class="text-base sm:text-xl font-black text-slate-900 mt-1 tabular-nums truncate">฿ 2,500,000</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Jaymart Network</div>
+              </div>
+              <div class="liquid-glass glass-card-hover rounded-2xl p-3.5 sm:p-4">
+                <div class="text-[11px] font-bold text-slate-400 uppercase">% บรรลุเป้า</div>
+                <div id="lblOverallAchievementPercent" class="text-base sm:text-xl font-black text-red-600 mt-1 tabular-nums truncate">0.0%</div>
+                <div class="text-[10px] text-amber-600 font-semibold mt-0.5 truncate">ขาด <span id="lblOverallSalesGap">฿ 0</span></div>
+              </div>
+              <div class="liquid-glass glass-card-hover rounded-2xl p-3.5 sm:p-4">
+                <div class="text-[11px] font-bold text-slate-400 uppercase">สัดส่วนสินเชื่อ</div>
+                <div id="dashInstallmentPct" class="text-base sm:text-xl font-black text-indigo-600 mt-1 tabular-nums truncate">0%</div>
+                <div class="text-[10px] text-slate-500 mt-0.5" id="dashInstallmentCount">0 เครื่อง</div>
+              </div>
+            </div>
+
+            <div class="liquid-glass rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
+                <span>ความคืบหน้าเป้าหมายรวมสาขา</span>
+                <span id="targetBarPercentText" class="text-red-600 font-black">0.0%</span>
+              </div>
+              <div class="relative w-full h-4 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
+                <div id="targetProgressBar" class="relative h-full rounded-full bg-gradient-to-r from-red-600 via-rose-500 to-red-700 transition-all duration-1000 overflow-hidden min-w-[20px]" style="width: 4%;">
+                  <div class="absolute inset-0 bar-stream-animated pointer-events-none opacity-40"></div>
+                  <div class="bar-shine-effect"></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 uppercase tracking-wider">แบรนด์หลักที่ติดตามเป้าหมาย</h3>
+                <button onclick="silentSyncSalesData(true)" class="text-[11px] font-bold text-red-600 hover:underline flex items-center space-x-1">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.032 8.032 0 01-15.357-2m15.357 2H15"/></svg>
+                  <span>รีเฟรช</span>
+                </button>
+              </div>
+              <div id="pastelBrandCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 min-w-0 liquid-glass rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">สัดส่วนยอดขาย</h4>
+                  <span class="text-[11px] text-slate-500 font-semibold" id="chartUnitsTotal">รวม 0 เครื่อง</span>
+                </div>
+                <div class="relative h-56 w-full flex items-center justify-center">
+                  <canvas id="brandDonutChart"></canvas>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 min-w-0 liquid-glass rounded-3xl p-4 sm:p-5 overflow-hidden flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">สรุปผลงานรายแบรนด์</h4>
+                  <span class="text-[10px] text-slate-400 font-semibold">*เฉพาะแบรนด์ที่มีเป้า/ยอด</span>
+                </div>
+                <div class="overflow-x-auto flex-1">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase">
+                        <th class="py-2 px-2">แบรนด์</th>
+                        <th class="py-2 px-2 text-right">จำนวน</th>
+                        <th class="py-2 px-2 text-right">ยอดขาย</th>
+                        <th class="py-2 px-2 text-right">เป้าหมาย</th>
+                        <th class="py-2 px-2 text-right">% Ach</th>
+                      </tr>
+                    </thead>
+                    <tbody id="brandDetailTableBody" class="divide-y divide-slate-100 font-medium text-slate-700"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: AI Coach Interactive Assistant -->
+          <div class="xl:col-span-4 liquid-glass rounded-3xl p-4 sm:p-5 border border-slate-200/90 flex flex-col xl:sticky xl:top-20 xl:max-h-[calc(100vh-6.5rem)]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
+              <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-full ai-orb shrink-0"></div>
+                <div>
+                  <h4 class="text-sm font-black text-slate-900 leading-tight">Jaymart AI Coach</h4>
+                  <span class="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> พร้อมวิเคราะห์ข้อมูลสด
+                  </span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Assistant</span>
+            </div>
+
+            <div id="aiCoachChatStream" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[240px] max-h-[420px] pr-1 text-xs"></div>
+
+            <div class="pt-2 pb-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
+              <button type="button" onclick="askAICoach('สรุปยอดวันนี้')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-700 text-[10px] font-bold transition">📊 สรุปยอดวันนี้</button>
+              <button type="button" onclick="askAICoach('แบรนด์ไหนต้องเร่ง')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-700 text-[10px] font-bold transition">🎯 แบรนด์ไหนต้องเร่ง</button>
+              <button type="button" onclick="askAICoach('รุ่นขายดีเดือนนี้')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-700 text-[10px] font-bold transition">🔥 รุ่นขายดี</button>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <input type="text" id="aiCoachInput" placeholder="ถาม AI Coach เกี่ยวกับยอดขาย..." 
+                     onkeydown="if(event.key==='Enter') askAICoachFromInput()"
+                     class="flex-1 glass-input rounded-2xl px-3.5 py-2 text-xs font-medium text-slate-800 placeholder:text-slate-400">
+              <button type="button" onclick="askAICoachFromInput()" class="tap-bounce w-9 h-9 rounded-2xl bg-slate-900 hover:bg-red-600 text-white flex items-center justify-center shrink-0 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Report -->
+      <section id="view-report" class="hidden py-1 sm:py-3 max-w-4xl mx-auto transition-opacity duration-300 w-full">
+        <div class="flex items-center justify-between mb-4 gap-2">
+          <button onclick="navigateTo('home')" class="tap-bounce inline-flex items-center space-x-1.5 text-xs font-bold text-slate-600 hover:text-red-600 px-3 py-2 rounded-2xl liquid-glass whitespace-nowrap shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            <span>หน้าหลัก</span>
+          </button>
+          <div class="text-right min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block truncate">Jaymart Network Form</span>
+            <h2 class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">📝 กรอกข้อมูลรายงานยอดขาย</h2>
+          </div>
+        </div>
+
+        <div class="liquid-glass rounded-3xl p-4 sm:p-7 border border-white/90 shadow-xl">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4 sm:pb-5 border-b border-slate-200/80">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
+                1. เวลาที่บันทึก (Timestamp) <span class="text-slate-400 font-normal text-[11px]">(อัตโนมัติ)</span>
+              </label>
+              <div class="relative">
+                <input type="text" id="reportTimestamp" readonly 
+                       class="w-full glass-input rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-500 bg-slate-100/70 cursor-not-allowed border-slate-200"
+                       value="กำลังสร้างเวลา...">
+                <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider whitespace-nowrap">
+                  2. วันที่ทำรายการ <span class="text-red-500">*</span>
+                </label>
+                <label class="inline-flex items-center space-x-1.5 cursor-pointer text-xs font-semibold text-red-600 hover:text-red-700 whitespace-nowrap shrink-0">
+                  <input type="checkbox" id="checkTodayDate" onchange="toggleTodayDate(this.checked)" class="w-4 h-4 rounded text-red-600 focus:ring-red-500 border-slate-300 transition cursor-pointer">
+                  <span>วันนี้ (Today)</span>
+                </label>
+              </div>
+              <div class="relative">
+                <input type="date" id="reportDate" class="w-full glass-input rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-800">
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 sm:pt-5">
+            <div class="flex items-center justify-between mb-3.5 gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center truncate">
+                  <svg class="w-4 h-4 text-red-600 mr-1.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                  <span class="truncate">รายการสินค้าและหมายเลขเครื่อง (IMEI)</span>
+                </h3>
+                <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">สามารถเพิ่มสินค้าได้หลายเครื่องใน 1 รายการส่ง</p>
+              </div>
+              
+              <button type="button" onclick="addNewProductRow()" class="tap-bounce inline-flex items-center space-x-1 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-xl text-xs font-bold shadow-md shadow-red-500/25 hover:brightness-110 whitespace-nowrap shrink-0">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>เพิ่มแถว</span>
+              </button>
+            </div>
+
+            <div id="productRowsContainer" class="space-y-4"></div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="addNewProductRow()" class="tap-bounce px-3.5 py-2.5 rounded-2xl border-2 border-dashed border-red-300 hover:border-red-500 text-red-600 hover:bg-red-50/50 text-xs font-bold transition flex items-center space-x-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>เพิ่มสินค้าอีก 1 รายการ</span>
+              </button>
+
+              <button type="button" onclick="openReviewModal()" class="tap-bounce ml-auto w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white font-extrabold text-xs shadow-xl shadow-red-600/30 hover:brightness-110 flex items-center justify-center space-x-2">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>บันทึก (ตรวจสอบข้อมูล)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Saved Data -->
+      <section id="view-savedData" class="hidden py-1 sm:py-3 max-w-7xl mx-auto transition-opacity duration-300 w-full overflow-x-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <button onclick="navigateTo('home')" class="tap-bounce inline-flex items-center space-x-1 text-xs font-bold text-slate-600 hover:text-red-600 px-3 py-2 rounded-2xl liquid-glass">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+              <span>หน้าหลัก</span>
+            </button>
+            <div class="min-w-0">
+              <h2 class="text-base sm:text-xl font-black text-slate-900 truncate">📋 ข้อมูลที่บันทึกทั้งหมด</h2>
+              <p id="savedDataScopeSubtext" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">ดูรายการที่บันทึกไปแล้ว (กรองสิทธิ์แสดงผลตามรหัสผ่านที่เข้าสู่ระบบ)</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2 shrink-0">
+            <button onclick="exportSalesToExcel()" class="tap-bounce px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/25 flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              <span>Export Excel</span>
+            </button>
+
+            <button onclick="logoutSession()" title="ออกจากระบบ" class="tap-bounce px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="liquid-glass rounded-3xl p-4 sm:p-5 border-2 border-red-200/90 shadow-lg mb-5 w-full">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+            <div class="flex items-center space-x-2 min-w-0">
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-red-600 text-white flex items-center justify-center text-xs sm:text-sm font-black shadow-md shadow-red-500/30 shrink-0">📌</span>
+              <div class="min-w-0">
+                <h3 class="text-xs sm:text-base font-extrabold text-slate-900 truncate">สรุปวันนี้ (Today's Summary)</h3>
+                <p class="text-[10px] sm:text-xs text-slate-500 font-medium truncate" id="lblTodayDateHeader">รายการประจำวันนี้</p>
+              </div>
+            </div>
+            <span id="badgeTodayStatus" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">บันทึกแล้ว 0 เครื่อง</span>
+          </div>
+
+          <div id="todayLoggedItemsContainer" class="mt-3 space-y-2 max-h-56 overflow-y-auto overflow-x-hidden pr-1"></div>
+        </div>
+
+        <div class="liquid-glass rounded-3xl p-4 sm:p-5 border border-white space-y-3 mb-5 w-full">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 min-w-0 w-full sm:w-auto">
+              <input type="text" id="salesSearchInput" oninput="renderSalesDataTable()" placeholder="ค้นหารุ่น, ร้านค้า, IMEI..." class="w-full glass-input rounded-2xl pl-9 pr-4 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-400">
+              <svg class="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            </div>
+
+            <div class="flex items-center space-x-2 shrink-0">
+              <label class="text-xs font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">เดือน:</label>
+              <select id="salesMonthSelector" onchange="renderSalesDataTable()" class="glass-input rounded-2xl px-3 py-1.5 text-xs font-semibold text-slate-800"></select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/60" id="brandFilterButtonGroup">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">แบรนด์:</span>
+          </div>
+        </div>
+
+        <div class="liquid-glass rounded-3xl border border-white overflow-hidden shadow-sm w-full">
+          <div class="overflow-x-auto max-h-[600px] w-full" style="-webkit-overflow-scrolling: touch;">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100/90 backdrop-blur-md sticky top-0 z-10 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-3 whitespace-nowrap text-center">ลำดับ</th>
+                  <th class="py-3 px-3 whitespace-nowrap">วันที่</th>
+                  <th class="py-3 px-3 whitespace-nowrap">ร้านค้า / ดีลเลอร์</th>
+                  <th class="py-3 px-3 text-center whitespace-nowrap">แบรนด์</th>
+                  <th class="py-3 px-3 whitespace-nowrap">รุ่น</th>
+                  <th class="py-3 px-3 text-center whitespace-nowrap">ความจุ</th>
+                  <th class="py-3 px-3 text-right whitespace-nowrap">ราคา (บาท)</th>
+                  <th class="py-3 px-3 text-center whitespace-nowrap">ประเภท</th>
+                  <th class="py-3 px-3 text-center whitespace-nowrap">สินเชื่อที่เลือก</th>
+                  <th class="py-3 px-3 whitespace-nowrap">IMEI</th>
+                  <th class="py-3 px-3 text-center whitespace-nowrap">รูปภาพ</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody" class="divide-y divide-slate-100 font-medium text-slate-700"></tbody>
+            </table>
+          </div>
+          <div class="p-3 bg-slate-50/80 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+            <span id="salesTableCountLabel" class="text-slate-500 whitespace-nowrap">แสดงทั้งหมด 0 รายการ</span>
+            <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+              <span class="text-slate-500 text-xs font-bold whitespace-nowrap">ยอดขายรวม:</span>
+              <span id="salesTableTotalAmountLabel" class="px-2.5 sm:px-3 py-1 rounded-xl bg-red-50 text-red-600 border border-red-200 font-black text-xs sm:text-sm tracking-tight whitespace-nowrap shadow-xs">฿ 0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.06)]" style="padding-bottom: max(0.375rem, env(safe-area-inset-bottom));">
+    <button onclick="navigateTo('home')" id="mobNavHome" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-red-600 font-bold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>หน้าหลัก</span>
+    </button>
+    <button onclick="navigateTo('dashboard')" id="mobNavDashboard" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-semibold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      <span>แดชบอร์ด</span>
+    </button>
+    <button onclick="navigateTo('report')" id="mobNavReport" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-semibold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>รายงาน</span>
+    </button>
+    <button onclick="requestAuthThenNavigate('savedData')" id="mobNavSavedData" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-semibold text-[10px] transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>ข้อมูล</span>
+    </button>
+  </nav>
+
+  <!-- Target Config Modal -->
+  <div id="modalTargetConfig" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-xl w-full p-5 sm:p-6 border border-white shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden my-auto">
+      <div class="flex items-center justify-between pb-3.5 border-b border-slate-200 shrink-0">
+        <div class="flex items-center space-x-2 min-w-0 pr-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>
+          </div>
+          <h3 class="text-sm sm:text-lg font-black text-slate-900 truncate">ตั้งค่าเป้าหมายยอดขายสาขา</h3>
+        </div>
+        <button onclick="closeTargetConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4 overflow-y-auto overflow-x-hidden flex-1 pr-1 text-xs">
+        <div class="p-3.5 rounded-2xl bg-white/70 border border-slate-200/90 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="font-bold text-slate-800 uppercase tracking-wider text-xs whitespace-nowrap">เป้าหมายรวมสาขา (บาท)</label>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 whitespace-nowrap shrink-0">Jaymart Network</span>
+          </div>
+          <div class="relative">
+            <input type="text" id="targetInputOverall" oninput="formatNumberInput(this)" class="w-full glass-input rounded-xl pl-8 pr-3 py-2.5 text-sm sm:text-base font-black text-red-600">
+            <span class="absolute left-3 top-2.5 text-slate-400 text-sm font-bold">฿</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 pb-1">
+            <label class="font-bold text-slate-800 uppercase tracking-wider text-xs whitespace-nowrap">เป้าหมายแยกตามแบรนด์ (บาท)</label>
+            <span class="text-[11px] text-slate-500 font-semibold whitespace-nowrap shrink-0">* อ้างอิงรายแบรนด์</span>
+          </div>
+          <div id="brandTargetInputsContainer" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="pt-3.5 border-t border-slate-200/90 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btnResetTargetSheet" onclick="resetTargetConfigToSheet()" class="tap-bounce px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition flex items-center space-x-1">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.032 8.032 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>รีเซ็ตเป็นค่าจากชีต</span>
+        </button>
+
+        <div class="flex items-center space-x-2 ml-auto">
+          <button type="button" onclick="closeTargetConfigModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">ยกเลิก</button>
+          <button type="button" id="btnSaveTargetConfig" onclick="saveTargetConfig()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow-md shadow-amber-500/20 transition flex items-center space-x-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span>บันทึก</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Auth Modal -->
+  <div id="modalDashboardAuth" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-sm w-full p-6 border border-white shadow-2xl text-center" onclick="event.stopPropagation()">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-red-600 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-red-500/30 mb-3">
+        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h3 class="text-base font-black text-slate-900">ยืนยันรหัสเข้าใช้งาน</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4" id="lblAuthTargetDescription">กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+
+      <div class="space-y-3">
+        <div class="relative">
+          <input type="password" id="authCodeInput" autocomplete="off" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter') verifyAccessCode()" class="w-full glass-input text-center rounded-2xl pl-10 pr-10 py-3 text-sm font-mono font-bold tracking-widest text-slate-900 placeholder:text-slate-400 placeholder:font-sans">
+          <button type="button" onclick="toggleAuthPasswordVisibility()" id="btnToggleAuthPass" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+          </button>
+        </div>
+        <p id="authErrorMsg" class="hidden text-xs font-bold text-red-600 bg-red-50 py-1.5 px-2 rounded-lg">รหัสผ่านไม่ถูกต้อง โปรดลองอีกครั้ง</p>
+        <button id="btnVerifyAuthSubmit" onclick="verifyAccessCode()" class="tap-bounce w-full py-3 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-red-500/25">เข้าสู่ระบบ</button>
+        <button onclick="closeDashboardAuthModal()" class="w-full py-1.5 text-xs font-bold text-slate-500 hover:text-slate-700">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Manager Modal -->
+  <div id="modalCodeManager" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-xl w-full p-5 sm:p-6 border border-white shadow-2xl max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center">
+          <svg class="w-4 h-4 text-red-600 mr-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          <span>จัดการรหัสผ่านผู้ใช้งาน (Access Codes)</span>
+        </h3>
+        <button onclick="closeAccessCodeManagerModal()" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center hover:bg-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4 overflow-y-auto flex-1 text-xs pr-1">
+        <div class="p-3.5 rounded-2xl bg-slate-100/90 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">➕ เพิ่มรหัสผ่านและกำหนดสิทธิ์แบรนด์</span>
+            <span class="text-[10px] text-slate-500 font-semibold">*เลือกได้มากกว่า 1 แบรนด์</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">รหัสผ่าน (Code) <span class="text-red-500">*</span></label>
+              <input type="text" id="newCodeInput" placeholder="เช่น OppoVivo1, SamStaff" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-mono font-bold">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">หมายเหตุ / ชื่อผู้ใช้ (Note)</label>
+              <input type="text" id="newCodeNoteInput" placeholder="เช่น ทีมขาย OPPO & Vivo" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-medium">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1.5">เลือกแบรนด์ที่อนุญาตให้เข้าถึง:</label>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-2">
+              <label class="flex items-center space-x-2 pb-1.5 border-b border-slate-100 cursor-pointer text-slate-900 font-black">
+                <input type="checkbox" id="chkBrandAll" onchange="toggleAllBrandsChoice(this.checked)" class="w-4 h-4 text-red-600 rounded focus:ring-0">
+                <span class="text-xs text-red-600 font-bold">👑 สิทธิ์แอดมิน (เข้าถึงได้ทุกแบรนด์ / ALL)</span>
+              </label>
+              <div id="brandCheckboxesContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 max-h-36 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+          <button id="btnAddNewCodeSubmit" onclick="addNewAccessCode()" class="tap-bounce w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:brightness-110 text-white font-bold text-xs shadow-md shadow-red-500/25 flex items-center justify-center space-x-1.5">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>บันทึกรหัสผ่านใหม่ลงระบบ</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-700 text-xs">รายชื่อรหัสผ่านที่เปิดใช้งาน:</span>
+            <span id="accessCodeCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 รหัส</span>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left text-xs bg-white">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 font-bold uppercase bg-slate-50">
+                  <th class="py-2.5 px-3">รหัสผ่าน</th>
+                  <th class="py-2.5 px-3">แบรนด์ที่ดูแล</th>
+                  <th class="py-2.5 px-3">หมายเหตุ</th>
+                  <th class="py-2.5 px-3 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="accessCodesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex justify-between items-center text-[11px] text-slate-400">
+        <span>* ข้อมูลซิงค์กับ Google Sheets โดยตรง</span>
+        <button onclick="closeAccessCodeManagerModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Spec Request Modal -->
+  <div id="modalModelSpec" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-sm w-full p-5 sm:p-6 border border-white shadow-2xl flex flex-col text-left">
+      <div class="flex items-center space-x-2.5 pb-3 border-b border-slate-200">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-500 text-white flex items-center justify-center text-lg shadow-md shadow-red-500/30 shrink-0">📱</div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-sm font-black text-slate-900 truncate" id="specModalTitle">เลือกความจุเครื่อง</h3>
+          <p class="text-[11px] text-slate-500 font-medium truncate" id="specModalBrandSubtitle">แบรนด์: -</p>
+        </div>
+        <button type="button" onclick="closeModelSpecModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="py-3.5 space-y-3.5 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">ชื่อรุ่น (Model Name)</label>
+          <input type="text" id="specModalModelInput" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-slate-800 bg-slate-50">
+        </div>
+        <div id="specModalRamSection">
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">เลือกความจุ RAM <span class="text-red-500">*</span></label>
+          <select id="specModalRamSelect" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+            <option value="">-- เลือก RAM --</option>
+            <option value="4GB">4GB</option><option value="6GB">6GB</option><option value="8GB">8GB</option><option value="12GB">12GB</option><option value="16GB">16GB</option><option value="24GB">24GB</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">เลือกความจุ ROM (ความจุเครื่อง) <span class="text-red-500">*</span></label>
+          <select id="specModalRomSelect" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+            <option value="">-- เลือก ROM --</option>
+            <option value="32GB">32GB</option><option value="64GB">64GB</option><option value="128GB">128GB</option><option value="256GB" selected>256GB</option><option value="512GB">512GB</option><option value="1TB">1TB</option>
+          </select>
+        </div>
+        <label class="flex items-start space-x-2 p-2.5 rounded-xl bg-red-50/70 border border-red-200/80 cursor-pointer">
+          <input type="checkbox" id="chkSaveModelToSystem" checked class="w-4 h-4 text-red-600 rounded focus:ring-0 mt-0.5">
+          <div class="text-[11px] leading-tight text-slate-700">
+            <strong class="text-red-700 block">💾 บันทึกรุ่นนี้เข้าสู่ระบบ</strong>
+            <span>จำรุ่นนี้ไว้ในฐานข้อมูล เพื่อให้ค้นหาเจอในครั้งต่อไป</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-end space-x-2">
+        <button type="button" onclick="closeModelSpecModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">ยกเลิก</button>
+        <button type="button" onclick="confirmModelSpecChoice()" class="tap-bounce px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-black text-xs shadow-md shadow-red-500/25 transition">ตกลง นำไปใส่ฟอร์ม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <div id="modalReview" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-xl w-full p-5 sm:p-6 border border-white shadow-2xl max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-slate-900">ตรวจสอบและยืนยันการบันทึก</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">โปรดตรวจสอบความถูกต้องของสินค้าก่อนบันทึกลงระบบ</p>
+        </div>
+        <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="py-3.5 space-y-3 overflow-y-auto flex-1 text-xs">
+        <div class="bg-slate-100/90 p-3 rounded-2xl flex flex-col sm:flex-row justify-between font-semibold gap-1">
+          <span class="truncate">ร้านค้า: <strong id="modalSummaryDealer" class="text-slate-900">-</strong></span>
+          <span class="truncate">วันที่: <strong id="modalSummaryDate" class="text-slate-900">-</strong></span>
+        </div>
+        <div id="modalSummaryItemsList" class="space-y-2"></div>
+        <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 flex justify-between items-center text-sm font-black">
+          <span class="text-red-900">ยอดรวมทั้งสิ้น:</span>
+          <span id="modalSummaryTotal" class="text-red-600 text-base">฿ 0</span>
+        </div>
+      </div>
+
+      <div class="pt-3.5 border-t border-slate-200 flex items-center justify-end space-x-2">
+        <button onclick="closeReviewModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">แก้ไขข้อมูล</button>
+        <button id="btnConfirmSaveFinal" onclick="executeFinalSave()" class="tap-bounce px-5 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white text-xs font-black shadow-lg shadow-red-500/30 flex items-center space-x-2">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span>ยืนยันบันทึก</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Chooser Modal -->
+  <div id="modalPhotoChooser" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+    <div class="liquid-glass rounded-3xl max-w-sm w-full p-6 border border-white shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl mb-3">📷</div>
+      <h3 class="text-base font-black text-slate-900">ถ่ายรูป หรือ แนบรูปภาพ</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-5">เลือกช่องทางเพื่อสแกนเลขอีมี่ (IMEI 15 หลัก) อัตโนมัติ</p>
+
+      <input type="file" id="cameraInputHidden" accept="image/*" capture="environment" class="sr-only" onchange="onPhotoSelected(event)">
+      <input type="file" id="galleryInputHidden" accept="image/*" class="sr-only" onchange="onPhotoSelected(event)">
+
+      <div class="space-y-2.5">
+        <button onclick="document.getElementById('cameraInputHidden').click()" class="tap-bounce w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-md"><span>ถ่ายรูปจากกล้อง (Camera)</span></button>
+        <button onclick="document.getElementById('galleryInputHidden').click()" class="tap-bounce w-full py-3 px-4 rounded-2xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-sm"><span>เลือกจากคลังภาพ / ไฟล์ (Photo Library)</span></button>
+        <button onclick="closePhotoChooserModal()" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-700">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeLightbox()">
+    <div class="relative max-w-md w-full text-center" onclick="event.stopPropagation()">
+      <img id="lightboxImage" src="" alt="Proof Preview" class="max-h-[80vh] mx-auto rounded-2xl shadow-2xl border border-white/20">
+      <p class="text-white text-xs mt-3 font-semibold cursor-pointer" onclick="closeLightbox()">แตะที่นี่หรือด้านนอกเพื่อปิด</p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่า GAS Web App URL และ LIFF ID
+    // นำ URL ที่ได้จากการ Deploy Google Apps Script (.../exec) มาวางแทนที่ด้านล่าง
+    // =========================================================================
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzYiH_Cg_PfBzHOXRx4fRze9Lu4JkIll8zMVcfGB6FhyRTQ0UCloBXFl6IPoJotgbxm/exec';
+    const LIFF_ID = '2012903059-c1UME8io';
+    const SESSION_STORAGE_KEY = 'jm_network_session_v1';
+
+    const MOBILE_BRANDS = [
+      'Samsung', 'Apple', 'OPPO', 'Vivo', 'Xiaomi', 'Realme', 'Infinix', 'Honor', 'Tecno', 'iPad', 'Huawei', 'iQOO', 'POCO'
+    ];
+    const RAM_OPTIONS = ['4GB', '6GB', '8GB', '12GB', '16GB', '24GB'];
+    const ROM_OPTIONS = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
+
+    let cleanedDealersList = [];
+    let summarySalesRecords = [];
+    let protectedSalesRecords = [];
+    let MASTER_PHONE_CATALOG = [
+      { brand: 'OPPO', model: 'Reno 13 5G', ram: '12GB', rom: '256GB' },
+      { brand: 'OPPO', model: 'Reno 13 Pro 5G', ram: '12GB', rom: '512GB' },
+      { brand: 'Samsung', model: 'Galaxy S25 Ultra', ram: '12GB', rom: '256GB' },
+      { brand: 'Samsung', model: 'Galaxy A55 5G', ram: '8GB', rom: '128GB' },
+      { brand: 'Apple', model: 'iPhone 16 Pro Max', ram: '', rom: '256GB' },
+      { brand: 'Vivo', model: 'V40 5G', ram: '12GB', rom: '256GB' }
+    ];
+
+    let branchTargets = {
+      overall: 0,
+      month: getTodayYMD().substring(0, 7),
+      brands: {}
+    };
+
+    let accessCodes = [];
+    let dealerHistoryMemory = {};
+    let currentUserSession = null;
+    let currentSessionToken = '';
+    let currentBrandDonutChart = null;
+    let selectedDashboardFilterBrand = 'ทั้งหมด';
+    let targetPendingAuthView = null;
+    let pendingAdminAction = null;
+    let activeRowIdForPhoto = null;
+    let productRowCounter = 0;
+    let pendingSubmissionPayload = null;
+    let pendingSpecModalData = null;
+
+    let livePollTimer = null;
+    let isPollingInProgress = false;
+    let lastSalesSignature = '';
+    const LIVE_POLL_INTERVAL_MS = 15000;
+
+    function isApiConfigured() {
+      return Boolean(GAS_API_URL && GAS_API_URL !== 'https://script.google.com/macros/s/AKfycbzYiH_Cg_PfBzHOXRx4fRze9Lu4JkIll8zMVcfGB6FhyRTQ0UCloBXFl6IPoJotgbxm/exec' && GAS_API_URL.startsWith('https://'));
+    }
+
+    async function callGasApi(action, payload = {}) {
+      if (!isApiConfigured()) {
+        throw new Error('GAS_API_URL is not configured');
+      }
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: action,
+          sessionToken: currentSessionToken || '',
+          ...payload
+        })
+      });
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+      const data = await res.json();
+      if (data && data.status === 'unauthorized') {
+        clearStoredSession();
+      }
+      return data;
+    }
+
+    function saveSessionToStorage(token, user, expiresAt) {
+      currentSessionToken = token;
+      currentUserSession = user;
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          token: token,
+          user: user,
+          expiresAt: expiresAt
+        }));
+      } catch (e) {}
+    }
+
+    function loadSessionFromStorage() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.token || !parsed.expiresAt || Date.now() > Number(parsed.expiresAt)) {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+          return null;
         }
-    </script>
+        currentSessionToken = parsed.token;
+        currentUserSession = parsed.user;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
 
+    function clearStoredSession() {
+      currentSessionToken = '';
+      currentUserSession = null;
+      protectedSalesRecords = [];
+      accessCodes = [];
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+      updateDashboardAdminUI();
+    }
+
+    function seedPreviewSampleDataIfNeeded() {
+      if (isApiConfigured()) return;
+      const banner = document.getElementById('previewModeBanner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+      const today = getTodayYMD();
+      const ym = today.substring(0, 7);
+      const dayBefore = `${ym}-12`;
+
+      cleanedDealersList = [
+        { name: 'ร้านมงคลโฟน (ท่าสว่าง)', raw: 'ร้านมงคลโฟน (ท่าสว่าง)', row: 3 },
+        { name: 'แตงโมบาย_JMT', raw: 'แตงโมบาย_JMT', row: 4 },
+        { name: 'ร้านมีนมือถือ สาขา 1', raw: 'ร้านมีนมือถือ สาขา 1', row: 5 }
+      ];
+
+      branchTargets = {
+        overall: 2500000,
+        month: ym,
+        brands: { 'Samsung': 850000, 'Apple': 750000, 'OPPO': 450000, 'Vivo': 350000, 'Xiaomi': 100000 }
+      };
+
+      summarySalesRecords = [
+        { id: 'REC-1', timestamp: `${today} 10:15:00`, date: today, dealer: 'ร้านมงคลโฟน (ท่าสว่าง)', brand: 'Samsung', model: 'Galaxy S25 Ultra', ram: '12GB', rom: '256GB', price: 46900, type: 'สินเชื่อ', financeType: 'Samsung Finance+' },
+        { id: 'REC-2', timestamp: `${today} 11:30:00`, date: today, dealer: 'แตงโมบาย_JMT', brand: 'Apple', model: 'iPhone 16 Pro Max', ram: '', rom: '256GB', price: 48900, type: 'สินเชื่อ', financeType: 'RocketBoost' },
+        { id: 'REC-3', timestamp: `${dayBefore} 14:20:00`, date: dayBefore, dealer: 'ร้านมีนมือถือ สาขา 1', brand: 'OPPO', model: 'Reno 13 5G', ram: '12GB', rom: '256GB', price: 15990, type: 'สินเชื่อ', financeType: 'SG Finance+' }
+      ];
+      initDealerMemoryFromExisting();
+    }
+
+    function normalizeYMD(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      const matchYMD = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (matchYMD) return `${matchYMD[1]}-${String(matchYMD[2]).padStart(2, '0')}-${String(matchYMD[3]).padStart(2, '0')}`;
+      const matchDMY = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (matchDMY) {
+        let y = parseInt(matchDMY[3], 10);
+        if (y > 2500) y -= 543;
+        return `${y}-${String(matchDMY[2]).padStart(2, '0')}-${String(matchDMY[1]).padStart(2, '0')}`;
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return str.substring(0, 10);
+    }
+
+    function formatMonthLabelThai(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return '-';
+      const parts = ym.split('-');
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+      return d.toLocaleString('th-TH', { month: 'long', year: 'numeric' });
+    }
+
+    function getDisplayPhotoUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const str = url.trim();
+      if (!str || str === '-') return '';
+      if (str.startsWith('data:image') || str.includes('drive.google.com/thumbnail')) return str;
+      const match = str.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/id=([a-zA-Z0-9_-]+)/) || str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w800';
+      return str;
+    }
+
+    function animateNumberValue(elementId, targetValue, prefix = '', suffix = '', forceFromZero = false) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const currentRaw = forceFromZero ? 0 : (Number(el.dataset.currentVal) || 0);
+      el.dataset.currentVal = targetValue;
+      const startTime = performance.now();
+      const diff = targetValue - currentRaw;
+      function step(now) {
+        const progress = Math.min((now - startTime) / 600, 1);
+        const easeOut = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const currentVal = Math.round(currentRaw + diff * easeOut);
+        el.textContent = `${prefix}${formatCurrency(currentVal)}${suffix}`;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function animatePercentageValue(elementId, targetPct, suffix = '%', forceFromZero = false) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const currentRaw = forceFromZero ? 0 : (parseFloat(el.dataset.currentVal) || 0);
+      el.dataset.currentVal = targetPct;
+      const startTime = performance.now();
+      const diff = targetPct - currentRaw;
+      function step(now) {
+        const progress = Math.min((now - startTime) / 600, 1);
+        const easeOut = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const val = (currentRaw + diff * easeOut).toFixed(1);
+        el.textContent = `${val}${suffix}`;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateLiveSyncBadgeStatus(state) {
+      const badge = document.getElementById('liveSyncStatusBadge');
+      const badgeText = document.getElementById('liveSyncStatusText');
+      const badgeDot = badge ? badge.querySelector('span.rounded-full') : null;
+      if (!badgeText || !badgeDot) return;
+      if (!isApiConfigured()) {
+        badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
+        badgeText.textContent = 'Preview Mode';
+        return;
+      }
+      if (state === 'syncing') {
+        badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0';
+        badgeText.textContent = 'Syncing...';
+      } else {
+        badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
+        badgeText.textContent = 'Live Sheet';
+      }
+    }
+
+    function startSilentLivePolling() {
+      if (livePollTimer) clearInterval(livePollTimer);
+      livePollTimer = setInterval(() => { silentSyncSalesData(false); }, LIVE_POLL_INTERVAL_MS);
+      document.removeEventListener('visibilitychange', handleLiveVisibilityChange);
+      document.addEventListener('visibilitychange', handleLiveVisibilityChange);
+    }
+
+    function handleLiveVisibilityChange() {
+      if (document.hidden) {
+        if (livePollTimer) clearInterval(livePollTimer);
+      } else {
+        silentSyncSalesData(true);
+        startSilentLivePolling();
+      }
+    }
+
+    async function silentSyncSalesData(forceImmediate = false) {
+      if (isPollingInProgress || !isApiConfigured()) return;
+      isPollingInProgress = true;
+      updateLiveSyncBadgeStatus('syncing');
+      try {
+        const boot = await callGasApi('getBootstrapPublic');
+        if (boot && boot.status === 'success') {
+          if (Array.isArray(boot.dealers)) mergeDealersIntoSystem(boot.dealers);
+          if (boot.targets) branchTargets = boot.targets;
+          if (Array.isArray(boot.summarySales)) {
+            boot.summarySales.forEach(r => { r.date = normalizeYMD(r.date || r.timestamp); });
+            const totalRevenue = boot.summarySales.reduce((acc, c) => acc + (c.price || 0), 0);
+            const latestStamp = boot.summarySales[0] ? `${boot.summarySales[0].timestamp}_${boot.summarySales[0].price}` : '';
+            const currentSig = `${boot.summarySales.length}_${latestStamp}_${totalRevenue}`;
+
+            if (currentSig !== lastSalesSignature || forceImmediate) {
+              summarySalesRecords = boot.summarySales;
+              initDealerMemoryFromExisting();
+              updateHomeMetrics(false);
+              if (!document.getElementById('view-dashboard').classList.contains('hidden')) refreshDashboardMetrics(true);
+              lastSalesSignature = currentSig;
+            }
+          }
+        }
+        if (currentSessionToken && !document.getElementById('view-savedData').classList.contains('hidden')) {
+          await fetchProtectedSalesData();
+        }
+        updateLiveSyncBadgeStatus('success');
+      } catch (e) {
+        updateLiveSyncBadgeStatus('idle');
+      } finally {
+        isPollingInProgress = false;
+      }
+    }
+
+    async function fetchProtectedSalesData() {
+      if (!isApiConfigured()) {
+        protectedSalesRecords = summarySalesRecords.map(r => ({ ...r, imei: '350000000000000', photo: '', userCode: 'Preview' }));
+        return;
+      }
+      const res = await callGasApi('getSalesData');
+      if (res && res.status === 'success' && Array.isArray(res.records)) {
+        res.records.forEach(r => { r.date = normalizeYMD(r.date || r.timestamp); });
+        protectedSalesRecords = res.records;
+      }
+    }
+
+    let scrollLockCount = 0;
+    let savedScrollY = 0;
+    function lockBodyScroll() {
+      if (scrollLockCount === 0) {
+        savedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${savedScrollY}px`;
+        document.body.style.width = '100%';
+      }
+      scrollLockCount++;
+    }
+    function unlockBodyScroll() {
+      scrollLockCount = Math.max(0, scrollLockCount - 1);
+      if (scrollLockCount === 0) {
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        window.scrollTo(0, savedScrollY);
+      }
+    }
+
+    function navigateTo(viewId) {
+      ['view-home', 'view-report', 'view-dashboard', 'view-savedData'].forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.add('hidden');
+      });
+      updateHeaderNav(viewId);
+      updateSideNav(viewId);
+      document.getElementById('view-' + viewId).classList.remove('hidden');
+      
+      if (viewId === 'home') updateHomeMetrics(true);
+      else if (viewId === 'report') initReportForm();
+      else if (viewId === 'dashboard') initDashboardView();
+      else if (viewId === 'savedData') initSavedDataView();
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSideNav(viewId) {
+      const map = { home: 'sideNavHome', dashboard: 'sideNavDashboard', report: 'sideNavReport', savedData: 'sideNavSavedData' };
+      const mobMap = { home: 'mobNavHome', dashboard: 'mobNavDashboard', report: 'mobNavReport', savedData: 'mobNavSavedData' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.className = k === viewId
+            ? 'w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce bg-red-600 text-white shadow-md shadow-red-500/25'
+            : 'w-11 h-11 rounded-2xl flex items-center justify-center transition tap-bounce text-slate-500 hover:bg-red-50 hover:text-red-600';
+        }
+        const mobEl = document.getElementById(mobMap[k]);
+        if (mobEl) {
+          mobEl.className = k === viewId
+            ? 'flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-red-600 bg-red-50/70 font-bold text-[10px] transition'
+            : 'flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-semibold text-[10px] transition';
+        }
+      });
+    }
+
+    function updateHeaderNav(viewId) {
+      const bH = document.getElementById('headerBtnHome'), bD = document.getElementById('headerBtnDashboard'), bR = document.getElementById('headerBtnReport'), bS = document.getElementById('headerBtnSavedData');
+      [bH, bD, bR, bS].forEach(b => { if (b) b.classList.add('hidden'); });
+      if (viewId !== 'home') {
+        if (bH) bH.classList.remove('hidden');
+        if (viewId !== 'dashboard' && bD) bD.classList.remove('hidden');
+        if (viewId !== 'report' && bR) bR.classList.remove('hidden');
+        if (viewId !== 'savedData' && bS) bS.classList.remove('hidden');
+      }
+    }
+
+    function requestAuthThenNavigate(targetView) {
+      if (currentUserSession && currentSessionToken) return navigateTo(targetView);
+      targetPendingAuthView = targetView;
+      const descEl = document.getElementById('lblAuthTargetDescription');
+      if (descEl) descEl.textContent = 'กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบ';
+      resetAuthPasswordVisibility();
+      document.getElementById('authCodeInput').value = '';
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('modalDashboardAuth').classList.remove('hidden');
+      lockBodyScroll();
+      setTimeout(() => document.getElementById('authCodeInput').focus(), 180);
+    }
+
+    function updateHomeMetrics(forceFromZero = false) {
+      const todayStr = getTodayYMD();
+      const currentMonth = todayStr.substring(0, 7);
+      const todaySales = summarySalesRecords.filter(r => normalizeYMD(r.date) === todayStr);
+      const units = todaySales.length;
+      const rev = todaySales.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0);
+      
+      const monthSales = summarySalesRecords.filter(r => normalizeYMD(r.date).startsWith(currentMonth));
+      const totalRevMonth = monthSales.reduce((acc, cur) => acc + (Number(cur.price) || 0), 0);
+      const targetPercent = (branchTargets && branchTargets.overall > 0)
+        ? ((totalRevMonth / branchTargets.overall) * 100).toFixed(1)
+        : '0.0';
+
+      const mLabel = document.getElementById('quickMonthLabel');
+      if (mLabel) mLabel.textContent = formatMonthLabelThai(currentMonth);
+
+      animateNumberValue('quickTodayCount', units, '', ' เครื่อง', forceFromZero);
+      animateNumberValue('quickTodayRevenue', rev, '฿ ', '', forceFromZero);
+      animateNumberValue('quickMonthRevenue', totalRevMonth, '฿ ', '', forceFromZero);
+      animatePercentageValue('quickTodayAchieve', parseFloat(targetPercent) || 0, '%', forceFromZero);
+    }
+
+    function initReportForm() {
+      const tsInput = document.getElementById('reportTimestamp');
+      if (tsInput) {
+        const d = new Date();
+        tsInput.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+      }
+      const container = document.getElementById('productRowsContainer');
+      if (container && container.children.length === 0) addNewProductRow();
+    }
+
+    function toggleTodayDate(isToday) {
+      const d = document.getElementById('reportDate');
+      if (d) d.value = isToday ? getTodayYMD() : '';
+    }
+
+    function addNewProductRow() {
+      let inheritedBrand = '', inheritedDealer = '';
+      const existingRows = document.querySelectorAll('.product-entry-row');
+      if (existingRows.length > 0) {
+        const lastId = existingRows[existingRows.length - 1].dataset.rowId;
+        inheritedBrand = document.getElementById(`brand_${lastId}`)?.value || '';
+        inheritedDealer = document.getElementById(`dealerSearch_${lastId}`)?.value || '';
+      }
+
+      productRowCounter++;
+      const rowId = productRowCounter;
+      const container = document.getElementById('productRowsContainer');
+
+      const brandOptionsHtml = MOBILE_BRANDS.map(b => `<option value="${b}">${b}</option>`).join('');
+      const ramOptionsHtml = `<option value="">-- RAM --</option>` + RAM_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join('');
+      const romOptionsHtml = `<option value="">-- ROM --</option>` + ROM_OPTIONS.map(r => `<option value="${r}">${r}</option>`).join('');
+
+      const rowCard = document.createElement('div');
+      rowCard.id = `productRow_${rowId}`;
+      rowCard.dataset.rowId = rowId;
+      rowCard.className = 'product-entry-row relative bg-white/85 backdrop-blur-md rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm transition-all';
+
+      rowCard.innerHTML = `
+        <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200/70">
+          <div class="flex items-center space-x-2">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center shrink-0">${existingRows.length + 1}</span>
+            <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">รายละเอียดเครื่อง</span>
+          </div>
+          <button type="button" onclick="deleteProductRow(${rowId})" class="tap-bounce px-2.5 py-1 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition flex items-center space-x-1 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg><span>ลบแถว</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-12 dealer-dropdown-container relative">
+            <label class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <span>3. ร้านค้า / ดีลเลอร์ (Dealer Name จากชีต WSS แถว 3 เป็นต้นไป)</span> <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <input type="text" id="dealerSearch_${rowId}" placeholder="แตะที่นี่เพื่อเลือกร้านค้า หรือพิมพ์ค้นหา..." autocomplete="off" oninput="handleDealerSearchForRow(${rowId}, this.value)" onfocus="showDealerDropdownForRow(${rowId})" class="w-full glass-input rounded-xl pl-9 pr-8 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-400">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+              <button type="button" onclick="clearDealerSearchForRow(${rowId})" class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm"><svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg></button>
+            </div>
+            <div id="dealerDropdown_${rowId}" class="dealer-dropdown-list hidden absolute top-full left-0 right-0 mt-1 max-h-64 overflow-y-auto overflow-x-hidden bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-2xl z-30 p-1.5 divide-y divide-slate-100"></div>
+            <div id="smartMemoryChips_${rowId}" class="mt-1.5 flex flex-wrap items-center gap-1 text-[11px]"></div>
+          </div>
+
+          <div class="lg:col-span-3">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">4. แบรนด์ (Brand) <span class="text-red-500">*</span></label>
+              <span id="brandLockBadge_${rowId}" class="hidden text-[9px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded flex items-center gap-0.5">🔒 ล็อก</span>
+            </div>
+            <select id="brand_${rowId}" onchange="handleBrandChange(${rowId}, this.value)" class="w-full glass-input rounded-xl px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer">
+              <option value="">-- เลือกแบรนด์ก่อน --</option>
+              ${brandOptionsHtml}
+            </select>
+          </div>
+
+          <div class="lg:col-span-3 model-dropdown-container relative">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">5. รุ่น (Model) <span class="text-red-500">*</span></label>
+              <span id="modelHintBadge_${rowId}" class="text-[9px] text-slate-400 font-semibold bg-slate-100 px-1.5 py-0.2 rounded">รอเลือกข้อ 4</span>
+            </div>
+            <div class="relative">
+              <input type="text" id="model_${rowId}" placeholder="← กรุณาเลือกแบรนด์ก่อน" disabled autocomplete="off" oninput="handleModelSearchForRow(${rowId}, this.value)" onfocus="showModelDropdownForRow(${rowId})" class="w-full glass-input rounded-xl pl-8 pr-7 py-2 text-xs font-semibold text-slate-800 bg-slate-100/80 cursor-not-allowed placeholder:text-slate-400">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              <button type="button" onclick="clearModelSearchForRow(${rowId})" class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+            </div>
+            <div id="modelDropdown_${rowId}" class="model-dropdown-list hidden absolute top-full left-0 right-0 mt-1 max-h-52 overflow-y-auto overflow-x-hidden bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-2xl z-30 p-1.5 divide-y divide-slate-100"></div>
+          </div>
+
+          <div class="lg:col-span-3 grid grid-cols-2 gap-2">
+            <div id="ramWrapper_${rowId}"><label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">RAM <span class="text-red-500">*</span></label><select id="ram_${rowId}" class="w-full glass-input rounded-xl px-2 py-2 text-xs font-semibold text-slate-800">${ramOptionsHtml}</select></div>
+            <div id="romWrapper_${rowId}" class="col-span-1"><label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">ROM <span class="text-red-500">*</span></label><select id="rom_${rowId}" class="w-full glass-input rounded-xl px-2 py-2 text-xs font-semibold text-slate-800">${romOptionsHtml}</select></div>
+          </div>
+
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">7. ราคา (บาท) <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <input type="text" id="price_${rowId}" placeholder="เช่น 14,990" oninput="formatPriceInput(this)" class="w-full glass-input rounded-xl pl-6 pr-3 py-2 text-xs font-bold text-slate-800">
+              <span class="absolute left-2.5 top-2 text-slate-400 text-xs font-bold">฿</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">8. ประเภทการขาย <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center space-x-1.5 py-2 px-2 rounded-xl border border-slate-200 cursor-pointer bg-white has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700 transition"><input type="radio" name="type_${rowId}" value="สินเชื่อ" onchange="handleTypeChange(${rowId}, this.value)" class="text-red-600 focus:ring-0"><span class="text-[11px] font-bold whitespace-nowrap">สินเชื่อ</span></label>
+              <label class="flex items-center justify-center space-x-1.5 py-2 px-2 rounded-xl border border-slate-200 cursor-pointer bg-white has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700 transition"><input type="radio" name="type_${rowId}" value="ขายส่ง" onchange="handleTypeChange(${rowId}, this.value)" class="text-red-600 focus:ring-0"><span class="text-[11px] font-bold whitespace-nowrap">ขายส่ง</span></label>
+            </div>
+          </div>
+
+          <div id="financeChoiceContainer_${rowId}" class="hidden lg:col-span-7">
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">เลือกสินเชื่อ <span class="text-red-500">*</span></label>
+            <div id="financeInputArea_${rowId}"></div>
+          </div>
+
+          <div class="lg:col-span-12">
+            <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">9. หมายเลข IMEI & ถ่ายรูป/แนบรูป <span class="text-red-500">*</span></label>
+            <div class="flex items-center space-x-2">
+              <div class="relative flex-1 min-w-0">
+                <input type="text" id="imei_${rowId}" placeholder="กรอกเลข IMEI หรือกดถ่ายรูป..." maxlength="18" class="w-full glass-input rounded-xl pl-8 pr-2 py-2 text-xs font-mono font-bold text-slate-800 placeholder:font-sans placeholder:font-normal">
+                <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              </div>
+              <button type="button" onclick="openPhotoChooserModal(${rowId})" class="tap-bounce px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center space-x-1 shadow-sm whitespace-nowrap shrink-0"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg><span>ถ่าย/แนบรูป</span></button>
+            </div>
+            <div id="ocrStatusBox_${rowId}" class="hidden mt-2 p-2 rounded-xl bg-slate-100/90 border border-slate-200 flex items-center justify-between text-[11px]"><div class="flex items-center space-x-2 min-w-0"><img id="imgThumb_${rowId}" src="" alt="Thumbnail" onclick="openLightbox(this.src)" class="w-8 h-8 rounded-lg object-cover cursor-pointer border border-slate-300 shrink-0"><div id="ocrMessage_${rowId}" class="font-medium text-slate-600 truncate">แนบรูปแล้ว</div></div><button type="button" onclick="removePhoto(${rowId})" class="text-slate-400 hover:text-red-600 text-xs shrink-0 ml-2"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(rowCard);
+      renumberProductRows();
+
+      if (inheritedDealer) selectDealerForRow(rowId, inheritedDealer);
+      if (inheritedBrand) {
+        const brandSel = document.getElementById(`brand_${rowId}`);
+        const brandLockBadge = document.getElementById(`brandLockBadge_${rowId}`);
+        if (brandSel) {
+          brandSel.value = inheritedBrand;
+          brandSel.classList.add('bg-slate-100', 'border-amber-300');
+          if (brandLockBadge) brandLockBadge.classList.remove('hidden');
+          handleBrandChange(rowId, inheritedBrand);
+          setTimeout(() => document.getElementById(`model_${rowId}`)?.focus(), 150);
+        }
+      }
+    }
+
+    function deleteProductRow(rowId) {
+      const container = document.getElementById('productRowsContainer');
+      const row = document.getElementById(`productRow_${rowId}`);
+      if (container.children.length <= 1) {
+        if (row) {
+          row.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+          row.querySelectorAll('select').forEach(sel => sel.value = '');
+          const statusBox = document.getElementById(`ocrStatusBox_${rowId}`);
+          if (statusBox) statusBox.classList.add('hidden');
+          const chips = document.getElementById(`smartMemoryChips_${rowId}`);
+          if (chips) chips.innerHTML = '';
+          const modelInput = document.getElementById(`model_${rowId}`);
+          if (modelInput) { modelInput.disabled = true; modelInput.classList.add('bg-slate-100/80', 'cursor-not-allowed'); modelInput.placeholder = '← กรุณาเลือกแบรนด์ก่อน'; }
+          const modelBadge = document.getElementById(`modelHintBadge_${rowId}`);
+          if (modelBadge) { modelBadge.textContent = 'รอเลือกข้อ 4'; modelBadge.className = 'text-[9px] text-slate-400 font-semibold bg-slate-100 px-1.5 py-0.2 rounded'; }
+        }
+        return;
+      }
+      if (row) { row.remove(); renumberProductRows(); }
+    }
+
+    function renumberProductRows() {
+      document.querySelectorAll('.product-entry-row').forEach((r, idx) => {
+        const badge = r.querySelector('.w-5.h-5, .w-6.h-6');
+        if (badge) badge.textContent = idx + 1;
+      });
+    }
+
+    function handleBrandChange(rowId, brand) {
+      const ramWrapper = document.getElementById(`ramWrapper_${rowId}`);
+      const romWrapper = document.getElementById(`romWrapper_${rowId}`);
+      const modelInput = document.getElementById(`model_${rowId}`);
+      const modelBadge = document.getElementById(`modelHintBadge_${rowId}`);
+      const ramSelect = document.getElementById(`ram_${rowId}`);
+      
+      if (brand) {
+        if (modelInput) { modelInput.disabled = false; modelInput.classList.remove('bg-slate-100/80', 'cursor-not-allowed'); modelInput.placeholder = `พิมพ์ค้นหารุ่น ${brand}...`; }
+        if (modelBadge) { modelBadge.textContent = `แบรนด์ ${brand}`; modelBadge.className = 'text-[9px] text-red-600 font-bold bg-red-50 px-1.5 py-0.2 rounded border border-red-100'; }
+      } else {
+        if (modelInput) { modelInput.value = ''; modelInput.disabled = true; modelInput.classList.add('bg-slate-100/80', 'cursor-not-allowed'); modelInput.placeholder = '← กรุณาเลือกแบรนด์ก่อน'; }
+        if (modelBadge) { modelBadge.textContent = 'รอเลือกข้อ 4'; modelBadge.className = 'text-[9px] text-slate-400 font-semibold bg-slate-100 px-1.5 py-0.2 rounded'; }
+      }
+
+      if (brand === 'Apple' || brand === 'iPad') {
+        if (ramWrapper) ramWrapper.classList.add('hidden');
+        if (ramSelect) ramSelect.value = '';
+        if (romWrapper) { romWrapper.classList.remove('col-span-1'); romWrapper.classList.add('col-span-2'); }
+      } else {
+        if (ramWrapper) ramWrapper.classList.remove('hidden');
+        if (romWrapper) { romWrapper.classList.remove('col-span-2'); romWrapper.classList.add('col-span-1'); }
+      }
+
+      if (brand) {
+        const creditRadio = document.querySelector(`input[name="type_${rowId}"][value="สินเชื่อ"]`);
+        if (creditRadio) { creditRadio.checked = true; handleTypeChange(rowId, 'สินเชื่อ'); }
+        else updateFinanceOptionsForRow(rowId);
+      } else updateFinanceOptionsForRow(rowId);
+    }
+
+    function handleTypeChange(rowId, typeVal) {
+      const financeContainer = document.getElementById(`financeChoiceContainer_${rowId}`);
+      if (!financeContainer) return;
+      if (typeVal === 'สินเชื่อ') { financeContainer.classList.remove('hidden'); updateFinanceOptionsForRow(rowId); }
+      else financeContainer.classList.add('hidden');
+    }
+
+    function extractDealerName(rawText) {
+      if (!rawText) return '';
+      const text = String(rawText).trim();
+      const firstP = text.search(/[\(\（]/);
+      const lastP = text.search(/[\)\）][^\)\）]*$/);
+      if (firstP !== -1 && lastP !== -1 && lastP > firstP) {
+        const extracted = text.substring(firstP + 1, lastP).trim();
+        if (extracted.length > 0) return extracted;
+      }
+      return text.replace(/^dealer\s*/i, '').replace(/^คุณ\s*/i, '').replace(/^ร้าน\s*/i, 'ร้าน ').trim();
+    }
+
+    function mergeDealersIntoSystem(newDealers) {
+      const seen = new Set();
+      const combined = [];
+      newDealers.forEach((d, idx) => {
+        const rawVal = typeof d === 'string' ? d : (d.raw || d.name || '');
+        const cleanName = typeof d === 'string' ? extractDealerName(d) : (d.name || extractDealerName(rawVal));
+        if (cleanName && !seen.has(cleanName)) {
+          seen.add(cleanName);
+          combined.push({ name: cleanName, raw: rawVal || cleanName, ref1: d.ref1 || '', ref2: d.ref2 || '', row: d.row || (idx + 3) });
+        }
+      });
+      combined.sort((a, b) => (a.row || 999) - (b.row || 999));
+      cleanedDealersList = combined;
+      initDealerMemoryFromExisting();
+    }
+
+    function initDealerMemoryFromExisting() {
+      summarySalesRecords.forEach(rec => {
+        if (!dealerHistoryMemory[rec.dealer]) dealerHistoryMemory[rec.dealer] = [];
+        const exists = dealerHistoryMemory[rec.dealer].some(m => m.model === rec.model && m.rom === rec.rom && m.brand === rec.brand);
+        if (!exists) dealerHistoryMemory[rec.dealer].push({ brand: rec.brand, model: rec.model, ram: rec.ram, rom: rec.rom, price: rec.price, type: rec.type, financeType: rec.financeType });
+      });
+    }
+
+    function showDealerDropdownForRow(rowId) {
+      document.querySelectorAll('.dealer-dropdown-list').forEach(el => el.classList.add('hidden'));
+      const dropdown = document.getElementById(`dealerDropdown_${rowId}`);
+      if (!dropdown) return;
+      const input = document.getElementById(`dealerSearch_${rowId}`);
+      handleDealerSearchForRow(rowId, input ? input.value : '');
+      dropdown.classList.remove('hidden');
+    }
+
+    function handleDealerSearchForRow(rowId, query) {
+      const dropdown = document.getElementById(`dealerDropdown_${rowId}`);
+      if (!dropdown) return;
+      const val = (query || '').toLowerCase().trim();
+      const filtered = val.length === 0 ? cleanedDealersList : cleanedDealersList.filter(d => (d.name && d.name.toLowerCase().includes(val)) || (d.raw && d.raw.toLowerCase().includes(val)) || (d.ref1 && d.ref1.toLowerCase().includes(val)) || (d.ref2 && d.ref2.toLowerCase().includes(val)));
+
+      let customSelectHtml = '';
+      if (val.length > 0) {
+        customSelectHtml = `<div onmousedown="selectDealerForRow(${rowId}, '${escapeQuotes(query.trim())}')" class="px-3 py-2 mb-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer flex items-center justify-between text-xs font-bold transition shadow-xs"><div class="flex items-center space-x-1.5 truncate"><span>➕ ใช้ชื่อนี้: <strong>"${escapeHtml(query.trim())}"</strong></span></div><span class="text-[10px] text-white bg-red-600 px-2 py-0.5 rounded-md shrink-0 font-bold">เลือกใช้</span></div>`;
+      }
+
+      const totalHeader = `<div class="px-3 py-1.5 text-[11px] font-extrabold text-slate-700 bg-slate-100/90 rounded-lg mb-1 flex justify-between items-center sticky top-0 z-10 backdrop-blur-md border border-slate-200"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>รายชื่อร้านค้า (${filtered.length} / ${cleanedDealersList.length} ร้าน)</span></span><span class="text-slate-400 font-semibold text-[10px]">แถว 3 เป็นต้นไป ↕</span></div>`;
+
+      if (cleanedDealersList.length === 0) {
+        dropdown.innerHTML = customSelectHtml + `<div class="p-3 text-center text-xs text-amber-600 font-semibold">กำลังโหลดรายชื่อร้านค้าจากชีต WSS...</div>`;
+      } else if (filtered.length === 0 && val.length > 0) {
+        dropdown.innerHTML = customSelectHtml + `<div class="p-3 text-center text-xs text-slate-400 font-medium">ไม่พบในฐานข้อมูล (กดแถบสีแดงเพื่อใช้ชื่อ "${escapeHtml(query.trim())}")</div>`;
+      } else {
+        dropdown.innerHTML = customSelectHtml + totalHeader + filtered.map((d, idx) => `
+          <div onmousedown="selectDealerForRow(${rowId}, '${escapeQuotes(d.name)}')" class="px-3 py-2.5 rounded-xl hover:bg-red-50 hover:text-red-700 cursor-pointer flex items-center justify-between text-xs font-semibold text-slate-800 transition border-b border-slate-100 last:border-b-0 group">
+            <div class="flex items-center space-x-2.5 min-w-0 flex-1 mr-2">
+              <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black flex items-center justify-center shrink-0 group-hover:bg-red-100 group-hover:text-red-700">${d.row ? d.row : idx + 3}</span>
+              <div class="min-w-0 flex-1"><div class="text-slate-900 font-bold truncate text-xs group-hover:text-red-700">${escapeHtml(d.name)}</div></div>
+            </div>
+            <span class="text-[10px] text-slate-500 font-bold shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 group-hover:bg-red-600 group-hover:text-white transition">เลือก</span>
+          </div>`).join('');
+      }
+      dropdown.classList.remove('hidden');
+    }
+
+    function selectDealerForRow(rowId, dealerName) {
+      const input = document.getElementById(`dealerSearch_${rowId}`);
+      if (input) input.value = dealerName;
+      document.getElementById(`dealerDropdown_${rowId}`)?.classList.add('hidden');
+      renderSmartMemoryChipsForRow(rowId, dealerName);
+    }
+
+    function clearDealerSearchForRow(rowId) {
+      const input = document.getElementById(`dealerSearch_${rowId}`);
+      if (input) input.value = '';
+      document.getElementById(`dealerDropdown_${rowId}`)?.classList.add('hidden');
+      renderSmartMemoryChipsForRow(rowId, '');
+    }
+
+    function renderSmartMemoryChipsForRow(rowId, dealerName) {
+      const container = document.getElementById(`smartMemoryChips_${rowId}`);
+      if (!container) return;
+      if (!dealerName || !dealerHistoryMemory[dealerName] || dealerHistoryMemory[dealerName].length === 0) {
+        container.innerHTML = `<span class="text-slate-400 text-[10px]">⚡ ประวัติที่เคยขาย:</span><span class="text-slate-400 italic text-[10px]">ยังไม่มีประวัติการขายสำหรับร้านนี้</span>`;
+        return;
+      }
+      const items = dealerHistoryMemory[dealerName].slice(0, 3);
+      let html = `<span class="text-slate-600 text-[10px] font-bold mr-1">⚡ เลือกด่วน:</span>`;
+      items.forEach((item, idx) => {
+        html += `<button type="button" onmousedown="applyDealerMemoryForRow(${rowId}, ${idx}, '${escapeQuotes(dealerName)}')" class="tap-bounce px-2 py-0.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold transition flex items-center space-x-1"><span>${escapeHtml(item.brand)} ${escapeHtml(item.model)}</span><span class="font-bold text-red-800">฿${formatCurrency(item.price)}</span></button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function applyDealerMemoryForRow(rowId, index, dealerName) {
+      const item = dealerHistoryMemory[dealerName] && dealerHistoryMemory[dealerName][index];
+      if (!item) return;
+      const brandSel = document.getElementById(`brand_${rowId}`);
+      if (brandSel) { brandSel.value = item.brand; handleBrandChange(rowId, item.brand); }
+      const modelInput = document.getElementById(`model_${rowId}`);
+      if (modelInput) modelInput.value = item.model;
+      if (item.ram && document.getElementById(`ram_${rowId}`)) document.getElementById(`ram_${rowId}`).value = item.ram;
+      if (item.rom && document.getElementById(`rom_${rowId}`)) document.getElementById(`rom_${rowId}`).value = item.rom;
+      const priceInput = document.getElementById(`price_${rowId}`);
+      if (priceInput) priceInput.value = formatCurrency(item.price);
+      if (item.type) {
+        const typeRadio = document.querySelector(`input[name="type_${rowId}"][value="${item.type}"]`);
+        if (typeRadio) { typeRadio.checked = true; handleTypeChange(rowId, item.type); }
+      }
+    }
+
+    function getCombinedModelCatalog(selectedBrandFilter = '') {
+      const catalog = [], seen = new Set();
+      function addItem(item) {
+        if (!item || !item.model) return;
+        const key = `${item.brand || ''}_${item.model}_${item.ram || ''}_${item.rom || ''}`.toLowerCase();
+        if (!seen.has(key)) { seen.add(key); catalog.push({ brand: item.brand || '', model: item.model, ram: item.ram || '', rom: item.rom || '' }); }
+      }
+      summarySalesRecords.forEach(r => addItem({ brand: r.brand, model: r.model, ram: r.ram, rom: r.rom }));
+      MASTER_PHONE_CATALOG.forEach(m => addItem(m));
+      if (selectedBrandFilter) return catalog.filter(c => c.brand.toLowerCase() === selectedBrandFilter.toLowerCase());
+      return catalog;
+    }
+
+    function showModelDropdownForRow(rowId) {
+      document.querySelectorAll('.model-dropdown-list').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.dealer-dropdown-list').forEach(el => el.classList.add('hidden'));
+      const currentBrand = document.getElementById(`brand_${rowId}`)?.value || '';
+      if (!currentBrand) { showCustomAlert('กรุณาเลือกแบรนด์ในข้อ 4 ก่อนเลือกรุ่นสินค้าครับ'); return; }
+      const dropdown = document.getElementById(`modelDropdown_${rowId}`);
+      if (!dropdown) return;
+      const input = document.getElementById(`model_${rowId}`);
+      handleModelSearchForRow(rowId, input ? input.value : '');
+      dropdown.classList.remove('hidden');
+    }
+
+    function handleModelSearchForRow(rowId, query) {
+      const dropdown = document.getElementById(`modelDropdown_${rowId}`);
+      if (!dropdown) return;
+      const currentBrand = document.getElementById(`brand_${rowId}`)?.value || '';
+      if (!currentBrand) { dropdown.classList.add('hidden'); return; }
+      const allCatalog = getCombinedModelCatalog(currentBrand);
+      const val = (query || '').toLowerCase().trim();
+      const filtered = allCatalog.filter(item => item.model.toLowerCase().includes(val) || item.rom.toLowerCase().includes(val));
+
+      let customSelectHtml = '';
+      if (val.length > 0) {
+        customSelectHtml = `<div onmousedown="openModelSpecModal(${rowId}, '${escapeQuotes(currentBrand)}', '${escapeQuotes(query.trim())}', '', '')" class="px-2.5 py-2 mb-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 cursor-pointer flex items-center justify-between text-xs font-bold transition shadow-xs"><div class="flex items-center space-x-1.5 truncate"><span>➕ ใช้ชื่อรุ่นนี้: <strong>"${escapeHtml(query.trim())}"</strong></span></div><span class="text-[10px] text-white bg-red-600 px-2 py-0.5 rounded-lg shrink-0 font-bold">เลือก</span></div>`;
+      }
+
+      if (filtered.length === 0 && val.length === 0) dropdown.innerHTML = `<div class="p-2.5 text-center text-[11px] text-slate-400 font-medium">พิมพ์เพื่อค้นหารุ่นของ ${escapeHtml(currentBrand)}</div>`;
+      else if (filtered.length === 0) dropdown.innerHTML = customSelectHtml + `<div class="p-2.5 text-center text-[11px] text-slate-400 font-medium">ไม่พบในรายการของ ${escapeHtml(currentBrand)} (คลิกแถบด้านบนเพื่อใช้ชื่อนี้)</div>`;
+      else dropdown.innerHTML = customSelectHtml + filtered.slice(0, 15).map(item => `<div onmousedown="selectExistingModelForRow(${rowId}, '${escapeQuotes(item.brand)}', '${escapeQuotes(item.model)}', '${escapeQuotes(item.ram)}', '${escapeQuotes(item.rom)}')" class="px-2.5 py-2 rounded-xl hover:bg-red-50 hover:text-red-700 cursor-pointer flex items-center justify-between text-xs transition"><div class="min-w-0 flex-1 mr-2"><div class="font-extrabold text-slate-900 truncate text-xs flex items-center gap-1.5"><span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${escapeHtml(item.brand)}</span><span class="truncate">${escapeHtml(item.model)}</span></div><div class="text-[10px] text-slate-400 font-medium mt-0.5">${(item.brand !== 'Apple' && item.brand !== 'iPad' && item.ram) ? `RAM ${escapeHtml(item.ram)} / ` : ''}${item.rom ? `ROM ${escapeHtml(item.rom)}` : ''}</div></div><span class="text-[10px] text-slate-500 font-bold shrink-0 px-2 py-0.5 rounded-md bg-slate-100">เลือก</span></div>`).join('');
+      dropdown.classList.remove('hidden');
+    }
+
+    function selectExistingModelForRow(rowId, brand, model, ram, rom) {
+      const modelInput = document.getElementById(`model_${rowId}`);
+      if (modelInput) modelInput.value = model;
+      const ramSel = document.getElementById(`ram_${rowId}`);
+      if (ramSel && ram) ramSel.value = ram;
+      const romSel = document.getElementById(`rom_${rowId}`);
+      if (romSel && rom) romSel.value = rom;
+      document.getElementById(`modelDropdown_${rowId}`)?.classList.add('hidden');
+      setTimeout(() => document.getElementById(`price_${rowId}`)?.focus(), 150);
+    }
+
+    function clearModelSearchForRow(rowId) {
+      const modelInput = document.getElementById(`model_${rowId}`);
+      if (modelInput) modelInput.value = '';
+      document.getElementById(`modelDropdown_${rowId}`)?.classList.add('hidden');
+    }
+
+    function openModelSpecModal(rowId, brand, modelName, presetRam = '', presetRom = '') {
+      const actualBrand = document.getElementById(`brand_${rowId}`)?.value || brand || 'ทั่วไป';
+      const isApple = (actualBrand === 'Apple' || actualBrand === 'iPad');
+      pendingSpecModalData = { rowId, brand: actualBrand, modelName };
+      document.getElementById(`modelDropdown_${rowId}`)?.classList.add('hidden');
+      document.getElementById('specModalTitle').textContent = `กำหนดสเปก: ${modelName}`;
+      document.getElementById('specModalBrandSubtitle').textContent = `แบรนด์: ${actualBrand} ${isApple ? '(ไม่ถาม RAM)' : ''}`;
+      document.getElementById('specModalModelInput').value = modelName;
+      const ramSection = document.getElementById('specModalRamSection'), ramSelect = document.getElementById('specModalRamSelect'), romSelect = document.getElementById('specModalRomSelect');
+      if (isApple) { if (ramSection) ramSection.classList.add('hidden'); if (ramSelect) ramSelect.value = ''; }
+      else { if (ramSection) ramSection.classList.remove('hidden'); if (ramSelect) ramSelect.value = presetRam || '8GB'; }
+      if (romSelect) romSelect.value = presetRom || '256GB';
+      document.getElementById('modalModelSpec').classList.remove('hidden');
+      lockBodyScroll();
+    }
+
+    function closeModelSpecModal() { document.getElementById('modalModelSpec').classList.add('hidden'); unlockBodyScroll(); pendingSpecModalData = null; }
+
+    function confirmModelSpecChoice() {
+      if (!pendingSpecModalData) return;
+      const { rowId, brand } = pendingSpecModalData;
+      const isApple = (brand === 'Apple' || brand === 'iPad');
+      const finalModel = document.getElementById('specModalModelInput').value.trim();
+      const finalRam = isApple ? '' : document.getElementById('specModalRamSelect').value;
+      const finalRom = document.getElementById('specModalRomSelect').value;
+      const shouldSaveToSystem = document.getElementById('chkSaveModelToSystem').checked;
+
+      if (!finalModel) { showCustomAlert('กรุณาระบุชื่อรุ่น'); return; }
+      if (!isApple && !finalRam) { showCustomAlert('กรุณาเลือกความจุ RAM'); return; }
+      if (!finalRom) { showCustomAlert('กรุณาเลือกความจุ ROM'); return; }
+
+      const modelInput = document.getElementById(`model_${rowId}`); if (modelInput) modelInput.value = finalModel;
+      const ramSel = document.getElementById(`ram_${rowId}`); if (ramSel && !isApple) ramSel.value = finalRam;
+      const romSel = document.getElementById(`rom_${rowId}`); if (romSel) romSel.value = finalRom;
+
+      if (shouldSaveToSystem) {
+        const newCatalogItem = { brand, model: finalModel, ram: finalRam, rom: finalRom };
+        if (!MASTER_PHONE_CATALOG.some(c => c.brand === brand && c.model === finalModel && c.rom === finalRom)) MASTER_PHONE_CATALOG.unshift(newCatalogItem);
+      }
+      closeModelSpecModal();
+      showCustomNotification(`✅ กำหนดสเปก ${finalModel} ${finalRom} สำเร็จแล้ว`);
+      setTimeout(() => document.getElementById(`price_${rowId}`)?.focus(), 150);
+    }
+
+    function updateFinanceOptionsForRow(rowId) {
+      const brand = document.getElementById(`brand_${rowId}`)?.value || '';
+      const typeEl = document.querySelector(`input[name="type_${rowId}"]:checked`);
+      const typeVal = typeEl ? typeEl.value : '';
+      const container = document.getElementById(`financeChoiceContainer_${rowId}`);
+      const area = document.getElementById(`financeInputArea_${rowId}`);
+      if (!container || !area) return;
+      if (typeVal !== 'สินเชื่อ') { container.classList.add('hidden'); return; }
+      container.classList.remove('hidden');
+
+      if (brand === 'Samsung') {
+        area.innerHTML = `<div class="flex items-center space-x-2 py-2 px-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold"><span><span class="text-blue-600 font-bold">Samsung Finance+</span> (ล็อกอัตโนมัติ)</span><input type="hidden" id="financeSelect_${rowId}" value="Samsung Finance+"></div>`;
+      } else if (brand === 'Apple') {
+        area.innerHTML = `<div class="flex items-center space-x-2 py-2 px-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 text-xs font-bold"><span><span class="text-purple-600 font-bold">RocketBoost</span> (ล็อกอัตโนมัติ)</span><input type="hidden" id="financeSelect_${rowId}" value="RocketBoost"></div>`;
+      } else {
+        area.innerHTML = `<div class="grid grid-cols-2 gap-2"><label class="flex items-center justify-center space-x-1.5 py-2 px-2 rounded-xl border border-slate-200 cursor-pointer bg-white has-[:checked]:border-red-500 has-[:checked]:bg-red-50 transition"><input type="radio" name="financeChoice_${rowId}" value="SG Finance+" checked class="text-red-600 focus:ring-0"><span class="text-xs font-bold whitespace-nowrap"><span class="text-red-600">SG</span> <span class="text-blue-600">Finance+</span></span></label><label class="flex items-center justify-center space-x-1.5 py-2 px-2 rounded-xl border border-slate-200 cursor-pointer bg-white has-[:checked]:border-purple-500 has-[:checked]:bg-purple-50 transition"><input type="radio" name="financeChoice_${rowId}" value="RocketBoost" class="text-purple-600 focus:ring-0"><span class="text-xs font-bold text-purple-600 whitespace-nowrap">RocketBoost</span></label></div>`;
+      }
+    }
+
+    function formatFinanceHtml(financeType) {
+      if (!financeType || financeType === '-') return '<span class="text-slate-400">-</span>';
+      const val = String(financeType).trim();
+      if (val === 'Samsung Finance+') return '<span class="text-blue-600 font-bold">Samsung Finance+</span>';
+      if (val === 'RocketBoost') return '<span class="text-purple-600 font-bold">RocketBoost</span>';
+      if (val === 'SG Finance+' || val.startsWith('SG')) return '<span class="font-bold whitespace-nowrap"><span class="text-red-600">SG</span> <span class="text-blue-600">Finance+</span></span>';
+      return `<span class="font-bold text-slate-700">${escapeHtml(val)}</span>`;
+    }
+
+    function formatBrandBadgeHtml(brand) {
+      if (!brand) return '<span class="text-slate-400">-</span>';
+      const b = brand.trim(), lower = b.toLowerCase();
+      let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+      if (lower === 'apple') badgeStyle = 'bg-slate-900 text-white border-slate-800 shadow-sm';
+      else if (lower === 'samsung') badgeStyle = 'bg-sky-100 text-sky-800 border-sky-200';
+      else if (lower === 'oppo') badgeStyle = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      else if (lower === 'vivo') badgeStyle = 'bg-blue-100 text-blue-800 border-blue-200';
+      else if (lower === 'xiaomi') badgeStyle = 'bg-orange-100 text-orange-800 border-orange-200';
+      else if (lower === 'realme') badgeStyle = 'bg-amber-100 text-amber-800 border-amber-300';
+      else if (lower === 'infinix') badgeStyle = 'bg-purple-100 text-purple-800 border-purple-200';
+      else if (lower === 'honor') badgeStyle = 'bg-teal-100 text-teal-800 border-teal-200';
+      else if (lower === 'tecno') badgeStyle = 'bg-cyan-100 text-cyan-800 border-cyan-200';
+      else if (lower === 'poco') badgeStyle = 'bg-yellow-100 text-yellow-800 border-yellow-300';
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border tracking-wide whitespace-nowrap inline-flex items-center justify-center ${badgeStyle}">${escapeHtml(b)}</span>`;
+    }
+
+    function formatPriceInput(input) { let val = input.value.replace(/\D/g, ''); input.value = val === '' ? '' : Number(val).toLocaleString('en-US'); }
+    function formatNumberInput(input) { let val = input.value.replace(/\D/g, ''); input.value = val === '' ? '' : Number(val).toLocaleString('en-US'); }
+    function openPhotoChooserModal(rowId) { activeRowIdForPhoto = rowId; document.getElementById('modalPhotoChooser').classList.remove('hidden'); lockBodyScroll(); }
+    function closePhotoChooserModal() { document.getElementById('modalPhotoChooser').classList.add('hidden'); unlockBodyScroll(); }
+
+    function compressImageForGAS(base64Data, maxWidth = 800, maxHeight = 800, quality = 0.6) {
+      return new Promise((resolve) => {
+        const img = new Image(); img.src = base64Data;
+        img.onload = () => {
+          let width = img.width, height = img.height;
+          if (width > maxWidth || height > maxHeight) {
+            if (width > height) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+            else { width = Math.round((width * maxHeight) / height); height = maxHeight; }
+          }
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(base64Data);
+      });
+    }
+
+    async function onPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !activeRowIdForPhoto) return;
+      const rowId = activeRowIdForPhoto; closePhotoChooserModal();
+      const statusBox = document.getElementById(`ocrStatusBox_${rowId}`), thumb = document.getElementById(`imgThumb_${rowId}`), msg = document.getElementById(`ocrMessage_${rowId}`), imeiInput = document.getElementById(`imei_${rowId}`);
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const rawBase64 = e.target.result;
+        statusBox.classList.remove('hidden'); msg.textContent = 'กำลังย่อขนาดรูปภาพและสแกน IMEI...';
+        const compressedBase64 = await compressImageForGAS(rawBase64, 800, 800, 0.6);
+        thumb.src = compressedBase64; thumb.dataset.photoData = compressedBase64;
+        try {
+          if (typeof Tesseract !== 'undefined') {
+            const result = await Tesseract.recognize(compressedBase64, 'eng', { logger: m => { if (m.status === 'recognizing text') msg.textContent = `กำลังอ่าน: ${(m.progress * 100).toFixed(0)}%`; } });
+            const recognizedText = result.data.text || '', imeiMatch = recognizedText.match(/\b\d{15}\b/);
+            if (imeiMatch) { imeiInput.value = imeiMatch[0]; msg.innerHTML = `<span class="text-emerald-700 font-bold">✓ ตรวจพบ IMEI: ${imeiMatch[0]}</span>`; }
+            else {
+              const looseDigits = recognizedText.replace(/\D/g, '');
+              if (looseDigits.length >= 15) { imeiInput.value = looseDigits.substring(0, 15); msg.innerHTML = `<span class="text-emerald-700 font-semibold">✓ ดึงตัวเลขได้: ${looseDigits.substring(0, 15)}</span>`; }
+              else { msg.innerHTML = `<span class="text-amber-700 font-medium">แนบภาพแล้ว กรุณาพิมพ์เลข IMEI</span>`; }
+            }
+          } else { msg.textContent = 'แนบภาพสำเร็จ'; }
+        } catch (err) { msg.textContent = 'แนบภาพสำเร็จ กรุณาพิมพ์เลข IMEI'; }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(rowId) { document.getElementById(`ocrStatusBox_${rowId}`).classList.add('hidden'); const thumb = document.getElementById(`imgThumb_${rowId}`); thumb.src = ''; thumb.dataset.photoData = ''; }
+
+    function openReviewModal() {
+      const date = document.getElementById('reportDate').value, timestamp = document.getElementById('reportTimestamp').value;
+      if (!date) { showCustomAlert('กรุณาระบุวันที่ทำรายการ'); return; }
+      const rows = document.querySelectorAll('.product-entry-row');
+      if (rows.length === 0) { showCustomAlert('กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการ'); return; }
+
+      const items = []; let totalAmount = 0;
+      for (let r of rows) {
+        const id = r.dataset.rowId, rowNumber = r.querySelector('.w-5.h-5, .w-6.h-6').textContent.trim();
+        const dealer = (document.getElementById(`dealerSearch_${id}`)?.value || '').trim(), brand = document.getElementById(`brand_${id}`).value, model = document.getElementById(`model_${id}`).value.trim();
+        const isApple = (brand === 'Apple' || brand === 'iPad');
+        const ram = isApple ? '' : (document.getElementById(`ram_${id}`)?.value || ''), rom = document.getElementById(`rom_${id}`).value, price = Number(document.getElementById(`price_${id}`).value.replace(/\D/g, '')) || 0;
+        const typeEl = document.querySelector(`input[name="type_${id}"]:checked`);
+
+        if (!dealer) { showCustomAlert(`กรุณาเลือกร้านค้า / ดีลเลอร์ สำหรับรายการที่ ${rowNumber}`); return; }
+        if (!brand) { showCustomAlert(`กรุณาเลือกแบรนด์สำหรับรายการที่ ${rowNumber}`); return; }
+        if (!model) { showCustomAlert(`กรุณากรอกชื่อรุ่นสำหรับรายการที่ ${rowNumber}`); return; }
+        if (!rom) { showCustomAlert(`กรุณาเลือกความจุ ROM สำหรับรายการที่ ${rowNumber}`); return; }
+        if (!isApple && !ram) { showCustomAlert(`กรุณาเลือกความจุ RAM สำหรับรายการที่ ${rowNumber}`); return; }
+        if (!price || price <= 0) { showCustomAlert(`กรุณากรอกราคาสินค้าสำหรับรายการที่ ${rowNumber}`); return; }
+        if (!typeEl) { showCustomAlert(`กรุณาเลือกประเภทการขายสำหรับรายการที่ ${rowNumber}`); return; }
+
+        const type = typeEl.value; let financeType = '-';
+        if (type === 'สินเชื่อ') {
+          if (brand === 'Samsung') financeType = 'Samsung Finance+';
+          else if (brand === 'Apple') financeType = 'RocketBoost';
+          else {
+            const fc = document.querySelector(`input[name="financeChoice_${id}"]:checked`);
+            if (!fc) { showCustomAlert(`กรุณาเลือกประเภทสินเชื่อสำหรับรายการที่ ${rowNumber}`); return; }
+            financeType = fc.value;
+          }
+        }
+        const imei = document.getElementById(`imei_${id}`).value.trim(), thumb = document.getElementById(`imgThumb_${id}`), photo = thumb && thumb.dataset.photoData ? thumb.dataset.photoData : '';
+        if (!imei) { showCustomAlert(`กรุณากรอกหรือสแกนหมายเลข IMEI สำหรับรายการที่ ${rowNumber}`); return; }
+        totalAmount += price; items.push({ dealer, brand, model, ram, rom, price, type, financeType, imei, photo });
+      }
+
+      pendingSubmissionPayload = { timestamp, date, dealer: items[0]?.dealer || '', items, totalAmount };
+      const uniqueDealers = [...new Set(items.map(it => it.dealer))];
+      document.getElementById('modalSummaryDealer').textContent = uniqueDealers.length === 1 ? uniqueDealers[0] : `หลายร้านค้า (${uniqueDealers.length} ร้าน)`;
+      document.getElementById('modalSummaryDate').textContent = date;
+      document.getElementById('modalSummaryTotal').textContent = `฿ ${formatCurrency(totalAmount)}`;
+      document.getElementById('modalSummaryItemsList').innerHTML = items.map((item, idx) => `<div class="p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between"><div class="min-w-0 pr-2"><div class="font-bold text-slate-800 text-xs truncate">${idx + 1}. ${escapeHtml(item.brand)} ${escapeHtml(item.model)} <span class="text-slate-400 font-normal">(${item.rom})</span></div><div class="text-[10px] text-slate-500 font-medium truncate mt-0.5">ร้าน: <span class="font-bold text-slate-700">${escapeHtml(item.dealer)}</span> | IMEI: ${escapeHtml(item.imei)} | ${escapeHtml(item.type)}</div></div><div class="text-right font-extrabold text-red-600 text-xs shrink-0">฿ ${formatCurrency(item.price)}</div></div>`).join('');
+      document.getElementById('modalReview').classList.remove('hidden'); lockBodyScroll();
+    }
+
+    function closeReviewModal() { document.getElementById('modalReview').classList.add('hidden'); unlockBodyScroll(); }
+
+    async function executeFinalSave() {
+      if (!pendingSubmissionPayload) return;
+      const confirmBtn = document.getElementById('btnConfirmSaveFinal');
+      confirmBtn.disabled = true;
+      confirmBtn.innerHTML = `<span>กำลังบันทึก...</span>`;
+
+      if (isApiConfigured()) {
+        try {
+          const response = await callGasApi('recordSales', { payload: pendingSubmissionPayload });
+          confirmBtn.disabled = false; confirmBtn.innerHTML = `<span>ยืนยันบันทึก</span>`;
+          if (response && response.status === 'success') {
+            finishSubmissionProcess();
+            showCustomNotification(`✅ บันทึกลงชีต Sales_Data สำเร็จ (${response.count} เครื่อง)!`);
+          } else {
+            showCustomAlert('⚠️ Google Sheets บันทึกไม่สำเร็จ: ' + (response?.message || 'เกิดข้อผิดพลาด'));
+          }
+        } catch (err) {
+          confirmBtn.disabled = false; confirmBtn.innerHTML = `<span>ยืนยันบันทึก</span>`;
+          showCustomAlert('❌ เชื่อมต่อระบบหลังบ้านไม่ได้: ' + err.message);
+        }
+      } else {
+        setTimeout(() => {
+          confirmBtn.disabled = false; confirmBtn.innerHTML = `<span>ยืนยันบันทึก</span>`;
+          finishSubmissionProcess();
+          showCustomNotification('✅ บันทึกในโหมดพรีวิวเรียบร้อย!');
+        }, 350);
+      }
+    }
+
+    function finishSubmissionProcess() {
+      const p = pendingSubmissionPayload;
+      p.items.forEach((item, i) => {
+        const itemDealer = item.dealer || p.dealer;
+        const recObj = { id: `REC-${Date.now().toString().slice(-4)}-${i + 1}`, timestamp: p.timestamp, date: p.date, dealer: itemDealer, brand: item.brand, model: item.model, ram: item.ram, rom: item.rom, price: item.price, type: item.type, financeType: item.financeType };
+        summarySalesRecords.unshift(recObj);
+        if (currentSessionToken) {
+          protectedSalesRecords.unshift({ ...recObj, imei: item.imei, photo: item.photo, userCode: currentUserSession ? currentUserSession.code : 'DirectWeb' });
+        }
+        if (itemDealer) {
+          if (!dealerHistoryMemory[itemDealer]) dealerHistoryMemory[itemDealer] = [];
+          if (!dealerHistoryMemory[itemDealer].some(m => m.model === item.model && m.rom === item.rom && m.brand === item.brand)) {
+            dealerHistoryMemory[itemDealer].unshift({ brand: item.brand, model: item.model, ram: item.ram, rom: item.rom, price: item.price, type: item.type, financeType: item.financeType });
+          }
+        }
+      });
+      closeReviewModal();
+      const prevDate = document.getElementById('reportDate')?.value, prevIsToday = document.getElementById('checkTodayDate')?.checked;
+      document.getElementById('productRowsContainer').innerHTML = ''; productRowCounter = 0; initReportForm();
+      if (prevDate) document.getElementById('reportDate').value = prevDate;
+      if (prevIsToday) document.getElementById('checkTodayDate').checked = true;
+      updateHomeMetrics(true); navigateTo('report'); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initDashboardView() {
+      updateDashboardAdminUI();
+      refreshDashboardMetrics();
+      initAICoachGreeting();
+    }
+
+    function refreshDashboardMetrics(isSilent = false) {
+      const currentMonth = getTodayYMD().substring(0, 7);
+      const monthLabelEl = document.getElementById('targetMonthLabel');
+      if (monthLabelEl) monthLabelEl.textContent = formatMonthLabelThai(currentMonth);
+
+      const scopedRecords = summarySalesRecords.filter(r => normalizeYMD(r.date).startsWith(currentMonth));
+      const overallTarget = branchTargets.overall || 0;
+      const totalAchieved = scopedRecords.reduce((acc, cur) => acc + (cur.price || 0), 0);
+      const achievePct = overallTarget > 0 ? ((totalAchieved / overallTarget) * 100).toFixed(1) : '0.0';
+      const numPct = parseFloat(achievePct) || 0;
+      const gap = Math.max(0, overallTarget - totalAchieved);
+
+      if (isSilent) {
+        animateNumberValue('lblOverallTargetAmount', overallTarget, '฿ ');
+        animateNumberValue('lblOverallSalesAchieved', totalAchieved, '฿ ');
+        animateNumberValue('lblOverallSalesGap', gap, '฿ ');
+        animatePercentageValue('lblOverallAchievementPercent', numPct, '%');
+        animatePercentageValue('targetBarPercentText', numPct, '%');
+      } else {
+        document.getElementById('lblOverallTargetAmount').textContent = `฿ ${formatCurrency(overallTarget)}`;
+        document.getElementById('lblOverallSalesAchieved').textContent = `฿ ${formatCurrency(totalAchieved)}`;
+        document.getElementById('lblOverallSalesGap').textContent = `฿ ${formatCurrency(gap)}`;
+        document.getElementById('lblOverallAchievementPercent').textContent = `${achievePct}%`;
+        document.getElementById('targetBarPercentText').textContent = `${achievePct}%`;
+      }
+
+      document.getElementById('dashTotalUnitsLabel').textContent = `${scopedRecords.length} เครื่อง`;
+      const instCount = scopedRecords.filter(r => r.type === 'สินเชื่อ').length;
+      const instPct = scopedRecords.length ? Math.round((instCount / scopedRecords.length) * 100) : 0;
+      document.getElementById('dashInstallmentPct').textContent = `${instPct}%`;
+      document.getElementById('dashInstallmentCount').textContent = `${instCount} / ${scopedRecords.length} เครื่อง`;
+
+      const progressBar = document.getElementById('targetProgressBar');
+      if (progressBar) {
+        const barColor = numPct < 60 ? 'from-red-600 via-rose-500 to-red-700' : (numPct < 80 ? 'from-amber-500 via-yellow-400 to-amber-600' : 'from-emerald-600 via-emerald-400 to-teal-600');
+        progressBar.className = `relative h-full rounded-full bg-gradient-to-r ${barColor} transition-all duration-1000 overflow-hidden min-w-[20px]`;
+        progressBar.style.width = `${Math.min(100, Math.max(numPct, 4))}%`;
+      }
+
+      renderPastelBrandCards(scopedRecords);
+      renderBrandDonutChart(scopedRecords);
+      renderBrandDetailTable(scopedRecords);
+    }
+
+    function renderPastelBrandCards(records) {
+      const container = document.getElementById('pastelBrandCardsGrid');
+      if (!container) return;
+
+      const stats = {};
+      records.forEach(r => {
+        if (!stats[r.brand]) stats[r.brand] = { units: 0, revenue: 0 };
+        stats[r.brand].units++;
+        stats[r.brand].revenue += (Number(r.price) || 0);
+      });
+
+      const targetBrands = Object.entries(branchTargets.brands || {})
+        .filter(([_, t]) => Number(t) > 0)
+        .map(([b]) => b);
+
+      const displayBrands = [...new Set([...targetBrands, ...Object.keys(stats)])].slice(0, 3);
+      const pastelThemes = ['pastel-mint', 'pastel-peach', 'pastel-sky'];
+
+      if (displayBrands.length === 0) {
+        container.innerHTML = `<div class="col-span-3 p-5 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400 font-semibold">ยังไม่มีข้อมูลแบรนด์ในเดือนนี้</div>`;
+        return;
+      }
+
+      container.innerHTML = displayBrands.map((brand, idx) => {
+        const st = stats[brand] || { units: 0, revenue: 0 };
+        const target = (branchTargets.brands && branchTargets.brands[brand]) || 0;
+        const pct = target > 0 ? ((st.revenue / target) * 100).toFixed(1) : '0.0';
+        const theme = pastelThemes[idx % pastelThemes.length];
+        return `
+          <div class="${theme} glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="font-black text-sm text-slate-900">${escapeHtml(brand)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/80 text-[10px] font-extrabold text-slate-800">${pct}%</span>
+              </div>
+              <div class="text-lg font-black text-slate-900 tabular-nums">฿ ${formatCurrency(st.revenue)}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${st.units} เครื่อง • เป้า ฿${formatCurrency(target)}</div>
+            </div>
+            <button type="button" onclick="askAICoach('วิเคราะห์แบรนด์ ${escapeQuotes(brand)}')" class="mt-3.5 w-full py-1.5 px-3 rounded-xl bg-white/85 hover:bg-white text-slate-800 text-[11px] font-bold shadow-xs transition flex items-center justify-center space-x-1">
+              <span>✨ ถาม AI เรื่อง ${escapeHtml(brand)}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBrandDonutChart(records) {
+      const brandCounts = {}; records.forEach(r => brandCounts[r.brand] = (brandCounts[r.brand] || 0) + (r.price || 0));
+      const labels = Object.keys(brandCounts), data = Object.values(brandCounts); document.getElementById('chartUnitsTotal').textContent = `รวม ${records.length} เครื่อง`;
+      const brandColors = { 'Apple': '#1E293B', 'Samsung': '#0284C7', 'OPPO': '#16A34A', 'Vivo': '#2563EB', 'Xiaomi': '#EA580C', 'Realme': '#EAB308', 'Infinix': '#9333EA', 'Honor': '#0D9488' }, backgroundColors = labels.map(l => brandColors[l] || '#D81A1A');
+      const ctx = document.getElementById('brandDonutChart').getContext('2d'), isEmpty = (labels.length === 0 || data.every(v => v === 0));
+      if (currentBrandDonutChart) { const isCurrentlyEmptyChart = currentBrandDonutChart.data.labels[0] === 'ยังไม่มีข้อมูลยอดขาย'; if (!isEmpty && !isCurrentlyEmptyChart) { currentBrandDonutChart.data.labels = labels; currentBrandDonutChart.data.datasets[0].data = data; currentBrandDonutChart.data.datasets[0].backgroundColor = backgroundColors; currentBrandDonutChart.update(); return; } currentBrandDonutChart.destroy(); }
+      if (isEmpty) { currentBrandDonutChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['ยังไม่มีข้อมูลยอดขาย'], datasets: [{ data: [1], backgroundColor: ['#E2E8F0'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { enabled: false } }, cutout: '68%' } }); return; }
+      currentBrandDonutChart = new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: data, backgroundColor: backgroundColors, borderWidth: 2, borderColor: '#FFFFFF', hoverOffset: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: function(context) { return ` ฿ ${(context.raw || 0).toLocaleString()}`; } } } }, cutout: '68%' } });
+    }
+
+    function renderBrandDetailTable(records) {
+      const stats = {}; getAllSystemBrands().forEach(b => stats[b] = { units: 0, revenue: 0 });
+      records.forEach(r => { if (!stats[r.brand]) stats[r.brand] = { units: 0, revenue: 0 }; stats[r.brand].units++; stats[r.brand].revenue += (r.price || 0); });
+      const qualifiedBrands = Object.keys(stats).filter(brand => ((branchTargets.brands && branchTargets.brands[brand]) || 0) > 0 || stats[brand].revenue > 0);
+      qualifiedBrands.sort((a, b) => (stats[b].revenue || ((branchTargets.brands && branchTargets.brands[b]) || 0)) - (stats[a].revenue || ((branchTargets.brands && branchTargets.brands[a]) || 0)));
+      const tbody = document.getElementById('brandDetailTableBody');
+      if (qualifiedBrands.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-slate-400 font-semibold">ยังไม่มีข้อมูลยอดขายเดือนนี้ในชีต Sales_Data</td></tr>`; return; }
+      tbody.innerHTML = qualifiedBrands.map(brand => { const item = stats[brand], target = (branchTargets.brands && branchTargets.brands[brand]) || 0, pct = target > 0 ? ((item.revenue / target) * 100).toFixed(1) : '0.0', isHit = target > 0 && item.revenue >= target; return `<tr class="hover:bg-slate-50/70 transition"><td class="py-2 px-2 font-bold text-slate-900">${formatBrandBadgeHtml(brand)}</td><td class="py-2 px-2 text-right font-semibold text-slate-600">${item.units}</td><td class="py-2 px-2 text-right font-extrabold text-slate-900">฿ ${formatCurrency(item.revenue)}</td><td class="py-2 px-2 text-right text-slate-500 font-semibold">฿ ${formatCurrency(target)}</td><td class="py-2 px-2 text-right"><span class="px-1.5 py-0.5 rounded-md font-bold text-[10px] ${isHit ? 'bg-emerald-100 text-emerald-800' : 'bg-red-50 text-red-600'}">${pct}%</span></td></tr>`; }).join('');
+    }
+
+    function getBrandStrategyAdvice(brand) {
+      const b = (brand || '').toLowerCase();
+      if (b.includes('samsung')) return { financeTip: 'Samsung Finance+ ดาวน์ 0% ผ่อน 24 ด.', salesPitch: 'Galaxy AI สรุปเอกสาร และกล้อง 200MP' };
+      if (b.includes('apple') || b.includes('iphone')) return { financeTip: 'RocketBoost ผ่อนสบาย 24 ด.', salesPitch: 'Apple Intelligence และชิป A18 Pro' };
+      if (b.includes('oppo')) return { financeTip: 'SG Finance+ ดาวน์ 0% ผ่อน 24 ด.', salesPitch: 'AI Portrait บอดี้ทนทานกันน้ำ' };
+      if (b.includes('vivo')) return { financeTip: 'SG Finance+ ดาวน์ 0% ผ่อน 24 ด.', salesPitch: 'Aura Light และเลนส์ ZEISS ถ่ายสวย' };
+      if (b.includes('xiaomi') || b.includes('redmi')) return { financeTip: 'SG Finance+ ดาวน์ 0% ผ่อน 24 ด.', salesPitch: 'คุ้มค่าสเปก RAM จุใจ ชาร์จเร็ว' };
+      return { financeTip: 'ผ่อน 0% / SG Finance+', salesPitch: 'ประกัน Jaymart ดูแลเต็มที่' };
+    }
+
+    function initAICoachGreeting() {
+      const stream = document.getElementById('aiCoachChatStream');
+      if (!stream || stream.children.length > 0) return;
+      appendAICoachMessage('ai', 'สวัสดีครับ! ผมคือ <strong>Jaymart AI Coach</strong> ประจำสาขาโรบินสัน สุรินทร์ ชั้น 2 👋<br>กดปุ่มคำถามด่วนด้านล่าง หรือพิมพ์ถามเรื่องยอดขายและแบรนด์ที่ต้องเร่งได้เลยครับ');
+    }
+
+    function appendAICoachMessage(sender, htmlContent) {
+      const stream = document.getElementById('aiCoachChatStream');
+      if (!stream) return;
+      const div = document.createElement('div');
+      if (sender === 'user') {
+        div.className = 'flex justify-end';
+        div.innerHTML = `<div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-slate-900 text-white font-medium shadow-xs">${escapeHtml(htmlContent)}</div>`;
+      } else {
+        div.className = 'flex justify-start';
+        div.innerHTML = `<div class="max-w-[92%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-slate-100 text-slate-800 border border-slate-200/80 leading-relaxed">${htmlContent}</div>`;
+      }
+      stream.appendChild(div);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function askAICoachFromTopBar() {
+      const input = document.getElementById('dashboardQuickAskInput');
+      const q = input ? input.value.trim() : '';
+      if (!q) return;
+      input.value = '';
+      askAICoach(q);
+    }
+
+    function askAICoachFromInput() {
+      const input = document.getElementById('aiCoachInput');
+      const q = input ? input.value.trim() : '';
+      if (!q) return;
+      input.value = '';
+      askAICoach(q);
+    }
+
+    function askAICoach(query) {
+      initAICoachGreeting();
+      appendAICoachMessage('user', query);
+
+      const todayStr = getTodayYMD();
+      const currentMonth = todayStr.substring(0, 7);
+      const monthRecords = summarySalesRecords.filter(r => normalizeYMD(r.date).startsWith(currentMonth));
+      const todayRecords = summarySalesRecords.filter(r => normalizeYMD(r.date) === todayStr);
+      const qLower = query.toLowerCase();
+
+      let replyHtml = '';
+      if (qLower.includes('วันนี้')) {
+        const revToday = todayRecords.reduce((s, r) => s + (Number(r.price) || 0), 0);
+        replyHtml = `📌 <strong>สรุปยอดวันนี้ (${todayStr}):</strong><br>ขายได้แล้ว <strong>${todayRecords.length} เครื่อง</strong> มูลค่ารวม <strong class="text-red-600">฿${formatCurrency(revToday)}</strong>`;
+      } else if (qLower.includes('ขายดี') || qLower.includes('รุ่น')) {
+        const counts = {};
+        monthRecords.forEach(r => { const k = `${r.brand} ${r.model}`; counts[k] = (counts[k] || 0) + 1; });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        replyHtml = sorted.length > 0
+          ? `🔥 <strong>รุ่นขายดีเดือนนี้:</strong><br>` + sorted.map(([m, c], i) => `${i + 1}. ${escapeHtml(m)} (${c} เครื่อง)`).join('<br>')
+          : 'ยังไม่มีข้อมูลยอดขายในเดือนนี้ครับ';
+      } else {
+        const matchedBrand = MOBILE_BRANDS.find(b => qLower.includes(b.toLowerCase()));
+        if (matchedBrand) {
+          const bRecs = monthRecords.filter(r => r.brand.toLowerCase() === matchedBrand.toLowerCase());
+          const bRev = bRecs.reduce((s, r) => s + (Number(r.price) || 0), 0);
+          const bTarget = (branchTargets.brands && branchTargets.brands[matchedBrand]) || 0;
+          const pct = bTarget > 0 ? ((bRev / bTarget) * 100).toFixed(1) : '0.0';
+          const adv = getBrandStrategyAdvice(matchedBrand);
+          replyHtml = `🎯 <strong>วิเคราะห์ ${escapeHtml(matchedBrand)}:</strong><br>ทำได้ <strong>฿${formatCurrency(bRev)}</strong> (${bRecs.length} เครื่อง) จากเป้า ฿${formatCurrency(bTarget)} (${pct}%)<br>💡 <strong>จุดขาย:</strong> ${escapeHtml(adv.salesPitch)}<br>💳 <strong>สินเชื่อ:</strong> ${escapeHtml(adv.financeTip)}`;
+        } else {
+          const brandRevs = {};
+          monthRecords.forEach(r => { brandRevs[r.brand] = (brandRevs[r.brand] || 0) + (Number(r.price) || 0); });
+          const gaps = Object.entries(branchTargets.brands || {})
+            .filter(([_, t]) => t > 0)
+            .map(([b, t]) => ({ brand: b, pct: ((brandRevs[b] || 0) / t) * 100, gap: Math.max(0, t * 0.8 - (brandRevs[b] || 0)) }))
+            .filter(x => x.pct < 80)
+            .sort((a, b) => a.pct - b.pct);
+          if (gaps.length > 0) {
+            replyHtml = `⚡ <strong>แบรนด์ที่ต้องเร่งทำยอด (ยังไม่ถึง 80%):</strong><br>` + gaps.slice(0, 3).map((g, i) => `${i + 1}. <strong>${escapeHtml(g.brand)}</strong> (${g.pct.toFixed(1)}%) — ขาดอีก ~฿${formatCurrency(Math.round(g.gap))} เพื่อแตะ 80%`).join('<br>');
+          } else {
+            replyHtml = `🎉 ยอดเยี่ยม! ทุกแบรนด์ที่มีเป้าหมายทำยอดทะลุเกณฑ์ 80% หมดแล้วครับ`;
+          }
+        }
+      }
+
+      setTimeout(() => appendAICoachMessage('ai', replyHtml), 180);
+    }
+
+    async function initSavedDataView() {
+      if (!currentUserSession || !currentSessionToken) {
+        navigateTo('home');
+        return;
+      }
+      await fetchProtectedSalesData();
+      renderTodaySummarySection();
+      initSalesDataTableControls();
+    }
+
+    function renderTodaySummarySection() {
+      const todayStr = getTodayYMD(); document.getElementById('lblTodayDateHeader').textContent = `รายการวันที่ ${todayStr}`;
+      let todayRecords = protectedSalesRecords.filter(r => normalizeYMD(r.date) === todayStr);
+      if (currentUserSession && currentUserSession.role !== 'admin') todayRecords = todayRecords.filter(r => userHasBrandAccess(r.brand));
+      const countBadge = document.getElementById('badgeTodayStatus'), container = document.getElementById('todayLoggedItemsContainer'); countBadge.textContent = `บันทึกแล้ว ${todayRecords.length} เครื่อง`;
+      if (todayRecords.length === 0) { container.innerHTML = `<div class="p-3 text-center text-xs text-slate-400">ยังไม่มีการบันทึกรายงานการขายในวันนี้ในชีต Sales_Data</div>`; return; }
+      container.innerHTML = todayRecords.sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).map((r, i) => `<div class="p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between text-xs hover:border-red-300"><div class="flex items-center space-x-2 min-w-0 flex-1 mr-2"><span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] flex justify-center items-center shrink-0">${i + 1}</span><div class="min-w-0"><div class="font-extrabold text-slate-900 flex gap-1.5 text-xs">${formatBrandBadgeHtml(r.brand)}<span class="truncate">${escapeHtml(r.model)}</span></div><div class="text-[10px] text-slate-500 mt-0.5">ร้าน: ${escapeHtml(r.dealer)}</div></div></div><div class="text-right whitespace-nowrap shrink-0"><div class="font-black text-red-600 text-xs">฿ ${formatCurrency(r.price)}</div><div class="text-[10px] text-slate-400">${r.timestamp ? r.timestamp.substring(11, 16) : '-'} น.</div></div></div>`).join('');
+    }
+
+    function initSalesDataTableControls() {
+      const monthsSet = new Set(); protectedSalesRecords.forEach(r => { const c = normalizeYMD(r.date); if (c && c.length >= 7) monthsSet.add(c.substring(0, 7)); });
+      const currentMonth = getTodayYMD().substring(0, 7); if (!monthsSet.has(currentMonth)) monthsSet.add(currentMonth);
+      const sortedMonths = Array.from(monthsSet).sort().reverse(), monthSelector = document.getElementById('salesMonthSelector');
+      monthSelector.innerHTML = sortedMonths.map(m => `<option value="${m}" ${m === currentMonth ? 'selected' : ''}>${new Date(m + '-01').toLocaleString('th-TH', { month: 'long', year: 'numeric' })}</option>`).join('') + `<option value="ALL">ทุกเดือน</option>`;
+      renderBrandFilterButtons(); renderSalesDataTable();
+    }
+
+    function renderBrandFilterButtons() {
+      const container = document.getElementById('brandFilterButtonGroup'); let brands = ['ทั้งหมด'];
+      if (!currentUserSession || currentUserSession.role === 'admin') brands = brands.concat([...new Set(protectedSalesRecords.map(r => r.brand))].filter(Boolean));
+      else { brands = brands.concat(normalizeUserBrands(currentUserSession)); if (!brands.includes(selectedDashboardFilterBrand)) selectedDashboardFilterBrand = 'ทั้งหมด'; }
+      container.innerHTML = brands.map(b => { const isSelected = selectedDashboardFilterBrand === b, styleClass = b === 'ทั้งหมด' ? (isSelected ? 'bg-red-600 text-white font-extrabold' : 'bg-white text-slate-700 font-bold') : (isSelected ? 'bg-slate-900 text-white font-extrabold' : 'bg-white text-slate-700 font-bold'); return `<button type="button" onclick="setDashboardBrandFilter('${escapeQuotes(b)}')" class="tap-bounce px-3 py-1 rounded-full text-xs border ${styleClass}">${escapeHtml(b)}</button>`; }).join('');
+    }
+
+    function setDashboardBrandFilter(brand) { selectedDashboardFilterBrand = brand; renderBrandFilterButtons(); renderSalesDataTable(); }
+
+    function renderSalesDataTable() {
+      const search = (document.getElementById('salesSearchInput').value || '').toLowerCase().trim(), month = document.getElementById('salesMonthSelector').value;
+      const tbody = document.getElementById('salesTableBody'); let filtered = protectedSalesRecords;
+      if (currentUserSession && currentUserSession.role !== 'admin') filtered = filtered.filter(r => userHasBrandAccess(r.brand));
+      if (selectedDashboardFilterBrand !== 'ทั้งหมด') filtered = filtered.filter(r => r.brand.toLowerCase() === selectedDashboardFilterBrand.toLowerCase());
+      if (month !== 'ALL') filtered = filtered.filter(r => normalizeYMD(r.date).startsWith(month));
+      if (search) filtered = filtered.filter(r => r.model.toLowerCase().includes(search) || r.dealer.toLowerCase().includes(search) || r.imei.toLowerCase().includes(search));
+      filtered.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      
+      const totalAmountEl = document.getElementById('salesTableTotalAmountLabel'); if (totalAmountEl) totalAmountEl.textContent = `฿ ${formatCurrency(filtered.reduce((sum, r) => sum + (Number(r.price) || 0), 0))}`;
+      document.getElementById('salesTableCountLabel').textContent = `แสดงทั้งหมด ${filtered.length} รายการ`;
+      if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-slate-400 font-semibold">ไม่พบข้อมูลการขายในชีตตามเงื่อนไขที่เลือก</td></tr>`; return; }
+      
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const photoUrl = getDisplayPhotoUrl(r.photo);
+        const photoHtml = photoUrl ? `<img src="${photoUrl}" referrerpolicy="no-referrer" alt="Proof" onclick="openLightbox('${photoUrl}')" class="w-8 h-8 rounded-lg object-cover mx-auto cursor-pointer border border-slate-300 shadow-sm hover:scale-110 transition-transform">` : `<span class="text-slate-300">-</span>`;
+        return `<tr class="hover:bg-slate-50/80 text-xs"><td class="py-2.5 px-3 text-center text-slate-400">${idx + 1}</td><td class="py-2.5 px-3 font-bold whitespace-nowrap">${escapeHtml(normalizeYMD(r.date))}</td><td class="py-2.5 px-3 font-bold truncate max-w-[150px]">${escapeHtml(r.dealer)}</td><td class="py-2.5 px-3 text-center whitespace-nowrap">${formatBrandBadgeHtml(r.brand)}</td><td class="py-2.5 px-3 font-black truncate max-w-[120px]">${escapeHtml(r.model)}</td><td class="py-2.5 px-3 text-center whitespace-nowrap">${escapeHtml(r.rom)}</td><td class="py-2.5 px-3 text-right font-black text-red-600 whitespace-nowrap">฿ ${formatCurrency(r.price)}</td><td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100">${escapeHtml(r.type)}</span></td><td class="py-2.5 px-3 text-center font-bold whitespace-nowrap">${formatFinanceHtml(r.financeType)}</td><td class="py-2.5 px-3 font-mono font-bold tracking-wider whitespace-nowrap">${escapeHtml(r.imei)}</td><td class="py-2.5 px-3 text-center">${photoHtml}</td></tr>`;
+      }).join('');
+    }
+
+    async function exportSalesToExcel() {
+      const search = (document.getElementById('salesSearchInput').value || '').toLowerCase().trim(), month = document.getElementById('salesMonthSelector').value;
+      let filtered = protectedSalesRecords;
+      if (currentUserSession && currentUserSession.role !== 'admin') filtered = filtered.filter(r => userHasBrandAccess(r.brand));
+      if (selectedDashboardFilterBrand !== 'ทั้งหมด') filtered = filtered.filter(r => r.brand.toLowerCase() === selectedDashboardFilterBrand.toLowerCase());
+      if (month !== 'ALL') filtered = filtered.filter(r => normalizeYMD(r.date).startsWith(month));
+      if (search) filtered = filtered.filter(r => r.model.toLowerCase().includes(search) || r.dealer.toLowerCase().includes(search) || r.imei.toLowerCase().includes(search));
+      if (filtered.length === 0) { showCustomAlert('ไม่มีข้อมูลการขายสำหรับส่งออกในเงื่อนไขที่เลือก'); return; }
+
+      const fileName = `Jaymart_Sales_${month === 'ALL' ? 'All_Months' : month}.xlsx`;
+      showCustomNotification('📥 กำลังสร้างไฟล์ Excel โปรดรอสักครู่...');
+
+      if (typeof ExcelJS !== 'undefined') {
+        try {
+          const workbook = new ExcelJS.Workbook();
+          const worksheet = workbook.addWorksheet('Sales_Data', { views: [{ state: 'frozen', ySplit: 1 }] });
+          const headers = ['Date', 'Dealer', 'Brand', 'Model', 'RAM', 'ROM', 'Price', 'Type', 'Finance', 'IMEI', 'Photo_URL'];
+          const headerRow = worksheet.getRow(1);
+          headers.forEach((h, idx) => {
+            const cell = headerRow.getCell(idx + 1);
+            cell.value = h;
+            cell.font = { name: 'Prompt', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD81A1A' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          });
+          headerRow.height = 34;
+
+          filtered.forEach((r, idx) => {
+            const row = worksheet.getRow(idx + 2);
+            row.getCell(1).value = normalizeYMD(r.date);
+            row.getCell(2).value = r.dealer || '';
+            row.getCell(3).value = r.brand || '';
+            row.getCell(4).value = r.model || '';
+            row.getCell(5).value = r.ram || '-';
+            row.getCell(6).value = r.rom || '-';
+            row.getCell(7).value = Number(r.price) || 0;
+            row.getCell(7).numFmt = '0';
+            row.getCell(8).value = r.type || '';
+            row.getCell(9).value = r.financeType || '-';
+            row.getCell(10).value = String(r.imei || '-');
+            row.getCell(11).value = r.photo || '';
+          });
+
+          worksheet.autoFilter = 'A1:K1';
+          worksheet.columns = [
+            { width: 13 }, { width: 26 }, { width: 12 }, { width: 24 },
+            { width: 10 }, { width: 10 }, { width: 12 }, { width: 12 }, { width: 18 },
+            { width: 20 }, { width: 28 }
+          ];
+
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = fileName; a.click();
+          URL.revokeObjectURL(url);
+          showCustomNotification(`✅ โหลดไฟล์ "${fileName}" สำเร็จ!`);
+        } catch (err) {
+          showCustomAlert('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel');
+        }
+      }
+    }
+
+    function getAllSystemBrands() {
+      const set = new Set(MOBILE_BRANDS);
+      summarySalesRecords.forEach(r => { if (r.brand && r.brand.trim()) set.add(r.brand.trim()); });
+      if (branchTargets.brands) Object.keys(branchTargets.brands).forEach(b => { if (b && b.trim()) set.add(b.trim()); });
+      return Array.from(set);
+    }
+
+    function openTargetConfigModal() {
+      document.getElementById('targetInputOverall').value = formatCurrency(branchTargets.overall || 2500000);
+      document.getElementById('brandTargetInputsContainer').innerHTML = getAllSystemBrands().map(b => {
+        const val = (branchTargets.brands && branchTargets.brands[b]) || 0;
+        return `<div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 gap-2"><span class="font-bold text-slate-800 text-xs w-28 truncate">${escapeHtml(b)}</span><div class="relative flex-1"><input type="text" data-brand="${escapeQuotes(b)}" value="${formatCurrency(val)}" oninput="formatNumberInput(this)" class="brand-target-input w-full glass-input rounded-lg pl-6 pr-2 py-1.5 text-xs font-bold text-right text-slate-900"><span class="absolute left-2 top-1.5 text-slate-400 text-xs">฿</span></div></div>`;
+      }).join('');
+      document.getElementById('modalTargetConfig').classList.remove('hidden'); lockBodyScroll();
+    }
+
+    function closeTargetConfigModal() { document.getElementById('modalTargetConfig').classList.add('hidden'); unlockBodyScroll(); }
+
+    async function saveTargetConfig() {
+      const overall = Number(document.getElementById('targetInputOverall').value.replace(/\D/g, '')) || 2500000, brandsObj = {};
+      document.querySelectorAll('.brand-target-input').forEach(input => { brandsObj[input.dataset.brand] = Number(input.value.replace(/\D/g, '')) || 0; });
+      const newTargets = { overall, month: getTodayYMD().substring(0, 7), brands: brandsObj };
+
+      if (isApiConfigured()) {
+        const saveBtn = document.getElementById('btnSaveTargetConfig');
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก...'; }
+        try {
+          const res = await callGasApi('saveTargets', { targets: newTargets });
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = `<span>บันทึก</span>`; }
+          if (res && res.status === 'success') {
+            branchTargets = res.targets || newTargets;
+            closeTargetConfigModal(); refreshDashboardMetrics(); updateHomeMetrics();
+            showCustomNotification('🎯 บันทึกเป้าหมายลงระบบเรียบร้อย!');
+          } else showCustomAlert('⚠️ บันทึกไม่สำเร็จ: ' + (res?.message || ''));
+        } catch (err) {
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = `<span>บันทึก</span>`; }
+          showCustomAlert('❌ เชื่อมต่อไม่ได้: ' + err.message);
+        }
+      } else {
+        branchTargets = newTargets;
+        closeTargetConfigModal(); refreshDashboardMetrics(); updateHomeMetrics();
+        showCustomNotification('🎯 บันทึกเป้าหมายเรียบร้อย! (โหมดพรีวิว)');
+      }
+    }
+
+    async function resetTargetConfigToSheet() {
+      if (isApiConfigured()) {
+        try {
+          const res = await callGasApi('resetTargets');
+          if (res && res.status === 'success' && res.targets) {
+            branchTargets = res.targets; closeTargetConfigModal(); refreshDashboardMetrics(); updateHomeMetrics();
+            showCustomNotification('🔄 ดึงค่าเป้าหมายจากชีตสำเร็จ!');
+          }
+        } catch (err) {
+          showCustomAlert('❌ รีเซ็ตไม่สำเร็จ: ' + err.message);
+        }
+      } else {
+        closeTargetConfigModal();
+        showCustomNotification('🔄 รีเซ็ตเป็นค่าจากชีต (โหมดพรีวิว)');
+      }
+    }
+
+    function handleTargetButtonClick() {
+      if (currentUserSession && currentUserSession.role === 'admin' && currentSessionToken) openTargetConfigModal();
+      else openAdminAuthModal('target');
+    }
+
+    function handleManageCodesButtonClick() {
+      if (currentUserSession && currentUserSession.role === 'admin' && currentSessionToken) openAccessCodeManagerModal();
+      else openAdminAuthModal('codes');
+    }
+
+    function openAdminAuthModal(actionType) {
+      pendingAdminAction = actionType;
+      const descEl = document.getElementById('lblAuthTargetDescription');
+      if (descEl) descEl.textContent = 'กรุณากรอกรหัสผ่าน Admin เพื่อดำเนินการต่อ';
+      resetAuthPasswordVisibility();
+      document.getElementById('authCodeInput').value = '';
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('modalDashboardAuth').classList.remove('hidden');
+      lockBodyScroll();
+      setTimeout(() => document.getElementById('authCodeInput').focus(), 180);
+    }
+
+    function closeDashboardAuthModal() { document.getElementById('modalDashboardAuth').classList.add('hidden'); unlockBodyScroll(); pendingAdminAction = null; }
+    function toggleAuthPasswordVisibility() { const i = document.getElementById('authCodeInput'); i.type = i.type === 'password' ? 'text' : 'password'; }
+    function resetAuthPasswordVisibility() { const i = document.getElementById('authCodeInput'); if (i) i.type = 'password'; }
+    function normalizeUserBrands(user) { if (!user) return []; if (Array.isArray(user.brands)) return user.brands; return user.brand ? [user.brand] : ['ALL']; }
+    function userHasBrandAccess(brand) { if (!currentUserSession || currentUserSession.role === 'admin') return true; const ub = normalizeUserBrands(currentUserSession); return ub.includes('ALL') || ub.map(b => b.toLowerCase()).includes((brand || '').toLowerCase()); }
+
+    async function verifyAccessCode() {
+      const code = document.getElementById('authCodeInput').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+      const btn = document.getElementById('btnVerifyAuthSubmit');
+      if (!code) { errEl.textContent = 'กรุณากรอกรหัสผ่าน'; errEl.classList.remove('hidden'); return; }
+
+      if (!isApiConfigured()) {
+        errEl.textContent = 'กรุณาตั้งค่า GAS_API_URL ก่อนเข้าสู่ระบบ';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+      try {
+        const res = await callGasApi('login', { code: code });
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบ';
+        if (res && res.status === 'success' && res.sessionToken) {
+          saveSessionToStorage(res.sessionToken, res.user, res.expiresAt);
+          const actionToRun = pendingAdminAction;
+          closeDashboardAuthModal();
+          updateDashboardAdminUI();
+
+          if (actionToRun === 'target') {
+            if (res.user.role === 'admin') openTargetConfigModal();
+            else showCustomAlert('เฉพาะสิทธิ์ Admin เท่านั้นที่ตั้งค่าเป้าหมายได้');
+          } else if (actionToRun === 'codes') {
+            if (res.user.role === 'admin') openAccessCodeManagerModal();
+            else showCustomAlert('เฉพาะสิทธิ์ Admin เท่านั้นที่จัดการรหัสผ่านได้');
+          } else {
+            navigateTo(targetPendingAuthView || 'dashboard');
+          }
+        } else {
+          errEl.textContent = res?.message || 'รหัสผ่านไม่ถูกต้อง โปรดลองอีกครั้ง';
+          errEl.classList.remove('hidden');
+        }
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบ';
+        errEl.textContent = 'เชื่อมต่อระบบหลังบ้านไม่ได้';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function updateDashboardAdminUI() {
+      const roleBadge = document.getElementById('badgeUserRole'), btnLogout = document.getElementById('btnAdminLogout');
+      if (currentUserSession && currentUserSession.role === 'admin') { roleBadge.textContent = 'Admin'; if (btnLogout) btnLogout.classList.remove('hidden'); }
+      else if (currentUserSession) { roleBadge.textContent = `พนักงาน (${currentUserSession.code})`; if (btnLogout) btnLogout.classList.remove('hidden'); }
+      else { roleBadge.textContent = 'ภาพรวมสาขา'; if (btnLogout) btnLogout.classList.add('hidden'); }
+    }
+
+    function logoutAdminMode() { clearStoredSession(); refreshDashboardMetrics(); showCustomNotification('ออกจากระบบเรียบร้อย'); }
+    function logoutSession() { clearStoredSession(); showCustomNotification('ออกจากระบบเรียบร้อย'); navigateTo('home'); }
+
+    async function openAccessCodeManagerModal() {
+      renderBrandCheckboxList();
+      document.getElementById('modalCodeManager').classList.remove('hidden');
+      lockBodyScroll();
+      if (isApiConfigured()) {
+        try {
+          const res = await callGasApi('getAccessCodes');
+          if (res && res.status === 'success' && Array.isArray(res.codes)) {
+            accessCodes = res.codes;
+          }
+        } catch (e) {}
+      }
+      renderAccessCodesTable();
+    }
+
+    function closeAccessCodeManagerModal() { document.getElementById('modalCodeManager').classList.add('hidden'); unlockBodyScroll(); }
+    function renderBrandCheckboxList() { document.getElementById('brandCheckboxesContainer').innerHTML = MOBILE_BRANDS.map(b => `<label class="flex items-center space-x-1.5 cursor-pointer text-slate-700"><input type="checkbox" value="${b}" class="brand-permission-chk w-3.5 h-3.5 text-red-600 rounded focus:ring-0"><span class="text-xs truncate">${b}</span></label>`).join(''); }
+    function toggleAllBrandsChoice(isAllChecked) { document.querySelectorAll('.brand-permission-chk').forEach(c => { c.checked = false; c.disabled = isAllChecked; }); }
+
+    function renderAccessCodesTable() {
+      document.getElementById('accessCodeCountBadge').textContent = `${accessCodes.length} รหัส`;
+      document.getElementById('accessCodesTableBody').innerHTML = accessCodes.map((c, idx) => {
+        const brands = Array.isArray(c.brands) ? c.brands.join(', ') : (c.brand || 'ALL');
+        return `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-mono font-bold text-slate-800">${escapeHtml(c.code)}</td><td class="py-2 px-3 font-semibold text-slate-600">${escapeHtml(brands)}</td><td class="py-2 px-3 text-slate-500">${escapeHtml(c.note || '-')}</td><td class="py-2 px-3 text-center">${c.code.toLowerCase() === 'admin1480' ? '<span class="text-[10px] text-slate-400 font-bold">ล็อก</span>' : `<button onclick="deleteAccessCode(${idx})" class="text-red-500 hover:text-red-700 font-bold text-xs">ลบ</button>`}</td></tr>`;
+      }).join('');
+    }
+
+    async function addNewAccessCode() {
+      const codeInput = document.getElementById('newCodeInput'), noteInput = document.getElementById('newCodeNoteInput');
+      const codeVal = codeInput.value.trim(), noteVal = noteInput.value.trim(), isAll = document.getElementById('chkBrandAll').checked;
+      if (!codeVal) { showCustomAlert('กรุณาระบุรหัสผ่าน'); return; }
+
+      let selectedBrands = [];
+      if (isAll) selectedBrands = ['ALL'];
+      else {
+        document.querySelectorAll('.brand-permission-chk:checked').forEach(c => selectedBrands.push(c.value));
+        if (selectedBrands.length === 0) { showCustomAlert('กรุณาเลือกอย่างน้อย 1 แบรนด์ หรือติ๊กสิทธิ์แอดมิน'); return; }
+      }
+      const newCodeObj = { code: codeVal, brands: selectedBrands, role: isAll ? 'admin' : 'brand_agent', note: noteVal || (isAll ? 'Admin' : selectedBrands.join(', ')) };
+
+      if (isApiConfigured()) {
+        try {
+          const res = await callGasApi('saveAccessCode', { newCode: newCodeObj });
+          if (res && res.status === 'success') {
+            accessCodes = Array.isArray(res.codes) ? res.codes : [...accessCodes, newCodeObj];
+            codeInput.value = ''; noteInput.value = ''; document.getElementById('chkBrandAll').checked = false; toggleAllBrandsChoice(false);
+            renderAccessCodesTable(); showCustomNotification(`✅ บันทึกรหัสผ่าน "${codeVal}" สำเร็จ!`);
+          } else showCustomAlert('⚠️ บันทึกไม่สำเร็จ: ' + (res?.message || ''));
+        } catch (err) {
+          showCustomAlert('❌ เชื่อมต่อไม่ได้: ' + err.message);
+        }
+      }
+    }
+
+    async function deleteAccessCode(index) {
+      const target = accessCodes[index];
+      if (!target || target.code.toLowerCase() === 'admin1480') return;
+      if (isApiConfigured()) {
+        try {
+          const res = await callGasApi('deleteAccessCode', { codeToDelete: target.code });
+          if (res && res.status === 'success') {
+            if (Array.isArray(res.codes)) accessCodes = res.codes; else accessCodes.splice(index, 1);
+            renderAccessCodesTable(); showCustomNotification(`🗑️ ลบรหัสผ่าน "${target.code}" เรียบร้อย`);
+          }
+        } catch (err) {
+          showCustomAlert('❌ ลบไม่สำเร็จ: ' + err.message);
+        }
+      }
+    }
+
+    function openLightbox(src) { document.getElementById('lightboxImage').src = src; document.getElementById('lightboxModal').classList.remove('hidden'); lockBodyScroll(); }
+    function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); unlockBodyScroll(); }
+
+    function showCustomNotification(msg) {
+      const el = document.createElement('div');
+      el.className = 'fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl transition-all';
+      el.innerHTML = `<span>${msg}</span>`;
+      document.body.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 3000);
+    }
+
+    function showCustomAlert(msg) {
+      lockBodyScroll();
+      const alertBox = document.createElement('div');
+      alertBox.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm';
+      alertBox.innerHTML = `<div class="liquid-glass rounded-3xl p-6 max-w-xs w-full text-center border border-white shadow-2xl"><div class="text-2xl mb-2">⚠️</div><h4 class="text-sm font-black text-slate-900">แจ้งเตือน</h4><p class="text-xs text-slate-600 mt-1.5 mb-4 leading-relaxed">${msg}</p><button onclick="this.closest('.fixed').remove(); unlockBodyScroll();" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">รับทราบ</button></div>`;
+      document.body.appendChild(alertBox);
+    }
+
+    function getTodayYMD() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function formatCurrency(val) { return isNaN(val) ? '0' : Number(val).toLocaleString('en-US'); }
+    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+    function escapeQuotes(str) { return String(str || '').replace(/'/g, "\\'"); }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.dealer-dropdown-container')) document.querySelectorAll('.dealer-dropdown-list').forEach(el => el.classList.add('hidden'));
+      if (!e.target.closest('.model-dropdown-container')) document.querySelectorAll('.model-dropdown-list').forEach(el => el.classList.add('hidden'));
+    });
+
+    window.onload = async function() {
+      // 1. เริ่มต้น LIFF SDK
+      if (typeof liff !== 'undefined' && LIFF_ID) {
+        try {
+          await liff.init({ liffId: LIFF_ID });
+        } catch (e) {}
+      }
+
+      // 2. กู้คืน Session Token ที่ยังไม่หมดอายุ (6 ชม.)
+      loadSessionFromStorage();
+      updateDashboardAdminUI();
+
+      seedPreviewSampleDataIfNeeded();
+      updateHomeMetrics(true);
+      updateHeaderNav('home');
+      updateSideNav('home');
+      updateLiveSyncBadgeStatus('success');
+
+      const todayInput = document.getElementById('reportDate');
+      if (todayInput) todayInput.value = getTodayYMD();
+      const checkToday = document.getElementById('checkTodayDate');
+      if (checkToday) checkToday.checked = true;
+
+      // 3. ตรวจ Query Param (?view=report จากลิงก์ LIFF)
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialView = urlParams.get('view');
+      if (initialView === 'report' || initialView === 'dashboard') {
+        navigateTo(initialView);
+      }
+
+      // 4. โหลดข้อมูลเริ่มต้นจาก GAS API
+      if (isApiConfigured()) {
+        await silentSyncSalesData(true);
+        startSilentLivePolling();
+      }
+    };
+  </script>
 </body>
 </html>
